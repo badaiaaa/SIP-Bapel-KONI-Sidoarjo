@@ -1,0 +1,2791 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="manifest" href="manifest.json" />
+  <title>SIP-Porprov Sidoarjo 2027 — Sistem Informasi & E-Monev Bapel</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .sig-canvas { touch-action: none; cursor: crosshair; }
+    @media print {
+      .no-print { display: none !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Login Screen -->
+  <div id="login-screen" class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
+    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
+      <div class="bg-slate-900 px-6 py-6 text-center text-white">
+        <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-16 h-16 rounded-2xl mx-auto object-cover border-2 border-emerald-400/50 shadow-md" />
+        <h1 class="text-lg font-extrabold mt-3 tracking-tight">SIP-Porprov Sidoarjo 2027</h1>
+        <p class="text-xs text-slate-400 mt-0.5">Sistem Informasi & E-Monev Bapel Porprov</p>
+      </div>
+      <form id="login-form" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Pilih Peran Pengguna</label>
+          <select id="login-role" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
+            <option value="ketua_koni">Ketua KONI (Eksekutif)</option>
+            <option value="ketua_bapel">Ketua Bapel (Operasional)</option>
+            <option value="bidang_bapel">Bidang Teknis Bapel</option>
+            <option value="tim_monev">Tim Monev (20 Petugas Lapangan)</option>
+            <option value="cabor">Perwakilan Cabor (77 Cabor)</option>
+            <option value="admin">Super Admin</option>
+          </select>
+        </div>
+
+        <div id="login-officer-wrap" class="hidden">
+          <label class="block font-bold text-slate-700 mb-1">Nama Petugas Monev</label>
+          <select id="login-officer" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-800 focus:outline-none focus:border-emerald-500"></select>
+        </div>
+
+        <div id="login-cabor-wrap" class="hidden">
+          <label class="block font-bold text-slate-700 mb-1">Pilih Cabang Olahraga</label>
+          <select id="login-cabor" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-800 focus:outline-none focus:border-emerald-500"></select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">PIN Akses</label>
+          <input id="login-pin" type="password" inputmode="numeric" required placeholder="Masukkan 4 digit PIN..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-sm tracking-widest focus:outline-none focus:border-emerald-500" />
+          <div id="login-error" class="hidden text-rose-600 font-semibold mt-1">PIN tidak sesuai untuk peran yang dipilih.</div>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition">
+          Masuk ke Aplikasi
+        </button>
+
+        <div id="demo-pin-guide" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
+          <div class="font-bold text-slate-700">Panduan PIN Demo (Klik untuk isi otomatis):</div>
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" data-quick-role="ketua_koni" data-quick-pin="1001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Ketua KONI: 1001</button>
+            <button type="button" data-quick-role="ketua_bapel" data-quick-pin="2001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Ketua Bapel: 2001</button>
+            <button type="button" data-quick-role="bidang_bapel" data-quick-pin="3001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Bidang: 3001</button>
+            <button type="button" data-quick-role="tim_monev" data-quick-pin="4003" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Monev: 4003</button>
+            <button type="button" data-quick-role="cabor" data-quick-pin="5001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Cabor: 5001</button>
+            <button type="button" data-quick-role="admin" data-quick-pin="9999" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Admin: 9999</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header id="app-header" class="hidden bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-11 h-11 rounded-xl object-cover border border-emerald-500/40 shadow-sm shrink-0" />
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">SIP-Porprov Sidoarjo 2027</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Target 1.000 Poin
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Bapel Porprov X/2027 Surabaya &bull; 20 Petugas Monev &bull; 77 Cabor</p>
+        </div>
+      </div>
+
+      <!-- Controls: Offline Toggle & Role Switcher -->
+      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+        <button id="btn-network-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="network-label">Mode Online</span>
+        </button>
+
+        <button id="btn-sync-queue" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition shadow-sm">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Sinkronkan (<span id="sync-count">0</span>)</span>
+        </button>
+
+        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
+          <span id="logged-user-label" class="text-xs font-semibold text-white">Ketua KONI</span>
+        </div>
+
+        <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>Keluar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Role Access Banner & Navigation Tabs -->
+    <div class="bg-slate-800/90 border-t border-slate-700/70">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 py-2">
+        <nav id="main-tabs" class="flex items-center gap-1 overflow-x-auto pb-0.5"></nav>
+        <div id="role-badge-info" class="text-[11px] text-slate-300 flex items-center gap-1.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main id="app-content" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
+
+  <!-- Modal Backdrop -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="modal-title" class="font-bold text-slate-900 text-base sm:text-lg">Detail</h3>
+        <button id="modal-close" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto flex-1 text-sm"></div>
+      <div id="modal-footer" class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. MASTER DATA: 20 PETUGAS MONEV & 77 CABOR (Sesuai MONEV PORPROV 2027.pdf)
+    // =========================================================================
+    const MONEV_GROUPS = [
+      { no: 1, venue: "Gelanggang Remaja", officer: "Ambari Taufuq", phone: "0812-3001-0101", cabors: ["IBCA-MMA", "Kurash", "Sambo"] },
+      { no: 2, venue: "THR", officer: "Drs. Abd. Qodim", phone: "0812-3001-0102", cabors: ["Barongsai", "Bridge", "Orado", "Dance Sport"] },
+      { no: 3, venue: "UINSA Gelora Pancasila", officer: "Beni Hadi Kuswoyo", phone: "0812-3001-0103", cabors: ["Kempo", "Muaythai", "Pencak Silat", "Pickle Ball"] },
+      { no: 4, venue: "Dharmawangsa", officer: "M. Rusli", phone: "0812-3001-0104", cabors: ["Soft Ball", "Hockey", "Sketboard", "Tarung Derajat"] },
+      { no: 5, venue: "Surabaya Barat GBT", officer: "Amran Ali Saibo", phone: "0812-3001-0105", cabors: ["Sepak Bola", "Bermotor", "Kick Boxing", "Sepatu Roda"] },
+      { no: 6, venue: "Citraland", officer: "Sukaji Winarno", phone: "0812-3001-0106", cabors: ["Golf", "Senam", "Freestyle", "Hocky Indoor"] },
+      { no: 7, venue: "Surabaya Utara Brawijaya", officer: "Rahmat Noto Utomo", phone: "0812-3001-0107", cabors: ["Menembak", "Loncat Indah", "Dayung"] },
+      { no: 8, venue: "UNESA", officer: "Rudi Kurnia", phone: "0812-3001-0108", cabors: ["Renang Kolam", "Selam Kolam", "Angkat Besi", "Binaraga", "Atletik"] },
+      { no: 9, venue: "UNESA", officer: "Nancy", phone: "0812-3001-0109", cabors: ["Berkuda Equstrian", "Bola Tangan", "Karate", "Basket"] },
+      { no: 10, venue: "UNESA", officer: "Dr. Wijono, M.Pd.", phone: "0812-3001-0110", cabors: ["Kabaddi", "Tinju", "Bola Volly Indoor", "Gulat", "Catur"] },
+      { no: 11, venue: "UNESA", officer: "Erik Yudho", phone: "0812-3001-0111", cabors: ["Criket", "Modern Pentathlon", "Petanque", "Triathlon"] },
+      { no: 12, venue: "UNESA", officer: "Sariadi", phone: "0812-3001-0112", cabors: ["Futsal", "Padel", "Tenis Lapangan", "Wood Ball"] },
+      { no: 13, venue: "Kertajaya", officer: "Ucok F. Situmorang", phone: "0812-3001-0113", cabors: ["Hapkido", "Judo", "Polo Air", "Renang Indah"] },
+      { no: 14, venue: "Kertajaya", officer: "Mustain", phone: "0812-3001-0114", cabors: ["Panjat Tebing", "Tenis Meja", "Panahan"] },
+      { no: 15, venue: "Kertajaya", officer: "Rudi Setiawan", phone: "0812-3001-0115", cabors: ["Bulu Tangkis", "Ju Jitsu", "Arung Jeram", "Sepak Takraw"] },
+      { no: 16, venue: "Ubaya UPN", officer: "Tri Cahyono", phone: "0812-3001-0116", cabors: ["Berkuda Memanah", "Angkat Berat", "Taq Ball", "Bilyard", "Floor Ball"] },
+      { no: 17, venue: "Arif Rahman Hakim", officer: "Ferry Setiawan", phone: "0812-3001-0117", cabors: ["E-Sport", "Base Ball", "Gate Ball", "Taekwondo"] },
+      { no: 18, venue: "Kenjeran", officer: "Denny Anderson", phone: "0812-3001-0118", cabors: ["Aerosport", "Volly Pantai", "Wushu", "Mini Soccer"] },
+      { no: 19, venue: "", officer: "Vita Dwi C", phone: "0812-3001-0119", cabors: ["OWS", "Sky Air", "OWF"] },
+      { no: 20, venue: "", officer: "Sugeng Purnomo", phone: "0812-3001-0120", cabors: ["Rugby", "Balap Sepeda"] }
+    ];
+
+    // Build flat 77 cabor master list
+    const caborMaster = [];
+    let cId = 1;
+    MONEV_GROUPS.forEach(grp => {
+      grp.cabors.forEach(name => {
+        caborMaster.push({
+          id: "CBR-" + String(cId).padStart(2, "0"),
+          groupNo: grp.no,
+          name: name,
+          venue: grp.venue || "Belum Diisi",
+          officer: grp.officer,
+          officerPhone: grp.phone,
+          ketuaPengkab: "Pengkab " + name + " Sidoarjo",
+          pelatihKepala: "Pelatih " + name,
+          jmlPelatih: (cId % 3) + 2,
+          putra: 6 + (cId % 8),
+          putri: 5 + (cId % 6),
+          lokasiLatihan: "GOR Delta / Venue " + (grp.venue || "Sidoarjo"),
+          jadwalRutin: "Senin, Rabu, Jumat (15.30 - 18.00 WIB)"
+        });
+        cId++;
+      });
+    });
+
+    // Helper: compute composite score (30% Admin + 70% Observasi)
+    function computeComposite(adminItems, obsScores) {
+      const adminPts = adminItems.reduce((acc, v) => acc + Number(v), 0); // max 10
+      const adminPct = Math.round((adminPts / 10) * 100);
+      const obsPts = obsScores.reduce((acc, v) => acc + Number(v), 0); // max 28
+      const obsPct = Math.round((obsPts / 28) * 100);
+      const total = Math.round(0.30 * adminPct + 0.70 * obsPct);
+      return { adminPct, obsPct, total };
+    }
+
+    function getStatusBand(score) {
+      if (score === null || score === undefined) return { label: "Belum Monev", color: "slate", badge: "bg-slate-100 text-slate-600 border-slate-200" };
+      if (score >= 80) return { label: "Prima", color: "emerald", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" };
+      if (score >= 60) return { label: "Perlu Pembinaan", color: "amber", badge: "bg-amber-50 text-amber-700 border-amber-200" };
+      return { label: "Kritis", color: "rose", badge: "bg-rose-50 text-rose-700 border-rose-200" };
+    }
+
+    // Initial realistic Monev reports (termasuk riwayat multi-kunjungan Nov-Des 2026)
+    const INITIAL_REPORTS = [
+      {
+        id: "MNV-2026-000A", caborId: "CBR-10", date: "2026-11-10", officer: "Beni Hadi Kuswoyo",
+        hadir: 12, totalAtlet: 15,
+        adminItems: [1, 2, 1, 1, 2],
+        adminNotes: ["Program mikro disusun", "Rutin", "Kadang terlambat", "Data lama", "Ada"],
+        obsScores: [3, 3, 3, 3, 4, 3, 3],
+        obsNotes: "Kunjungan awal Tahap 1: adaptasi volume latihan",
+        periodisasi: "Persiapan Umum",
+        tryOutEvent: "Sirkuit Silat Lokal", tryOutResult: "2 Emas, 3 Perak",
+        targetEmas: 6, targetPerak: 3, targetPerunggu: 4, progresManual: 74,
+        kendala: "Belum ada kendala mendesak.", kebutuhan: "-", rekomendasi: "Lengkapi logbook harian.",
+        urgensi: "Hijau", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-000B", caborId: "CBR-29", date: "2026-11-15", officer: "Rudi Kurnia",
+        hadir: 11, totalAtlet: 12,
+        adminItems: [2, 2, 2, 1, 1],
+        adminNotes: ["Lengkap", "Rutin", "Rutin", "Data lama", "Ada"],
+        obsScores: [4, 4, 4, 4, 4, 3, 3],
+        obsNotes: "Progres angkatan snatch meningkat 5%",
+        periodisasi: "Persiapan Umum",
+        tryOutEvent: "Uji Coba Internal", tryOutResult: "Sesuai target limit",
+        targetEmas: 5, targetPerak: 4, targetPerunggu: 2, progresManual: 84,
+        kendala: "Tidak ada kendala.", kebutuhan: "-", rekomendasi: "Jadwalkan tes fisik ulang.",
+        urgensi: "Hijau", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-000C", caborId: "CBR-16", date: "2026-11-18", officer: "Amran Ali Saibo",
+        hadir: 20, totalAtlet: 24,
+        adminItems: [1, 2, 1, 1, 0],
+        adminNotes: ["Belum lengkap", "Rutin", "Tidak rutin", "Data lama", "Belum ada"],
+        obsScores: [3, 3, 3, 3, 3, 2, 2],
+        obsNotes: "Kehadiran masih cukup baik sebelum musim hujan puncak",
+        periodisasi: "Persiapan Umum",
+        tryOutEvent: "Sparring Lokal", tryOutResult: "Seri 1-1",
+        targetEmas: 1, targetPerak: 0, targetPerunggu: 1, progresManual: 62,
+        kendala: "Rekam medis atlet belum terdata.", kebutuhan: "Pendataan rekam medis.", rekomendasi: "Segera lengkapi administrasi.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-001", caborId: "CBR-10", date: "2026-12-08", officer: "Beni Hadi Kuswoyo",
+        hadir: 14, totalAtlet: 15,
+        adminItems: [2, 2, 2, 2, 2],
+        adminNotes: ["Program Makro-Mikro lengkap", "Presensi tertib", "Logbook harian terisi", "Tes fisik Nov 2026", "Rekam medis lengkap"],
+        obsScores: [4, 4, 4, 4, 4, 3, 4],
+        obsNotes: "Latihan teknik bantingan & ketahanan intensitas tinggi",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "Kejurprov Jatim Open (Nov 2026)", tryOutResult: "4 Emas, 2 Perak",
+        targetEmas: 6, targetPerak: 3, targetPerunggu: 4, progresManual: 88,
+        kendala: "Matras tanding di padepokan butuh tambahan 2 set pelindung sudut.",
+        kebutuhan: "Pengadaan 2 set pelindung sudut matras sebelum Januari 2027.",
+        rekomendasi: "Prioritaskan pengadaan sarpras ringan agar latihan tanding optimal.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-002", caborId: "CBR-27", date: "2026-12-07", officer: "Rudi Kurnia",
+        hadir: 18, totalAtlet: 18,
+        adminItems: [2, 2, 2, 2, 2],
+        adminNotes: ["Lengkap", "Tertib", "Rutin", "Data tes terbaru", "Ada"],
+        obsScores: [4, 4, 4, 4, 4, 4, 4],
+        obsNotes: "Catatan waktu 100m gaya bebas rata-rata membaik 0.4 detik",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "KRAPSI 2026", tryOutResult: "7 Emas, 5 Perak",
+        targetEmas: 10, targetPerak: 6, targetPerunggu: 5, progresManual: 92,
+        kendala: "Tidak ada kendala berarti.",
+        kebutuhan: "Suplemen pemulihan untuk sesi latihan pagi-sore.",
+        rekomendasi: "Pertahankan ritme latihan dan jadwalkan tes laktat bulan Januari.",
+        urgensi: "Hijau", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-003", caborId: "CBR-29", date: "2026-12-09", officer: "Rudi Kurnia",
+        hadir: 10, totalAtlet: 12,
+        adminItems: [2, 2, 1, 2, 1],
+        adminNotes: ["Lengkap", "Rutin", "Logbook minggu lalu belum diisi", "Tes Nov 2026", "Ada"],
+        obsScores: [3, 4, 4, 3, 4, 2, 3],
+        obsNotes: "Piringan beban karet 15kg ada yang retak",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "Kejurnas Angkat Besi Remaja", tryOutResult: "3 Emas, 2 Perunggu",
+        targetEmas: 5, targetPerak: 4, targetPerunggu: 2, progresManual: 80,
+        kendala: "2 piringan beban kompetisi retak dan 1 atlet mengalami nyeri pinggang bawah.",
+        kebutuhan: "Kunjungan fisioterapis Bapel minggu ini & penggantian 2 piringan beban.",
+        rekomendasi: "Segera kirim tim medis/fisioterapi dan cek stok gudang sarpras.",
+        urgensi: "Merah", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-004", caborId: "CBR-31", date: "2026-12-06", officer: "Rudi Kurnia",
+        hadir: 16, totalAtlet: 20,
+        adminItems: [2, 2, 2, 1, 2],
+        adminNotes: ["Lengkap", "Rutin", "Rutin", "Data tes bulan Agustus", "Ada"],
+        obsScores: [3, 3, 4, 4, 3, 3, 4],
+        obsNotes: "4 atlet izin ujian sekolah",
+        periodisasi: "Persiapan Umum",
+        tryOutEvent: "Jatim Open Atletik", tryOutResult: "5 Emas, 4 Perak, 3 Perunggu",
+        targetEmas: 7, targetPerak: 5, targetPerunggu: 6, progresManual: 78,
+        kendala: "Bentrok jadwal latihan dengan ujian akhir semester atlet pelajar.",
+        kebutuhan: "Surat dispensasi kolektif ke 4 SMA di Sidoarjo untuk Tahap 2.",
+        rekomendasi: "Kesekretariatan Bapel menyiapkan surat dispensasi sebelum Januari.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-005", caborId: "CBR-54", date: "2026-12-08", officer: "Mustain",
+        hadir: 11, totalAtlet: 12,
+        adminItems: [2, 2, 2, 2, 2],
+        adminNotes: ["Lengkap", "Rutin", "Rutin", "Terbaru", "Ada"],
+        obsScores: [4, 4, 4, 4, 4, 3, 4],
+        obsNotes: "Fokus akurasi jarak 70m recurve sangat stabil",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "Sidoarjo Archery Cup 2026", tryOutResult: "6 Emas, 3 Perak",
+        targetEmas: 8, targetPerak: 4, targetPerunggu: 3, progresManual: 86,
+        kendala: "Bantalan target busa sudah menipis.",
+        kebutuhan: "Penggantian 6 buah bantalan target standar.",
+        rekomendasi: "Jadwalkan pengadaan bantalan target di anggaran Tahap 2.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-006", caborId: "CBR-24", date: "2026-12-05", officer: "Rahmat Noto Utomo",
+        hadir: 8, totalAtlet: 10,
+        adminItems: [2, 1, 1, 1, 1],
+        adminNotes: ["Lengkap", "Terisi sebagian", "Tidak rutin", "Data lama", "Ada"],
+        obsScores: [3, 3, 3, 3, 3, 2, 3],
+        obsNotes: "Peluru latihan senapan angin terbatas",
+        periodisasi: "Persiapan Umum",
+        tryOutEvent: "Kejurprov Menembak", tryOutResult: "2 Emas, 3 Perak",
+        targetEmas: 5, targetPerak: 4, targetPerunggu: 4, progresManual: 70,
+        kendala: "Keterbatasan amunisi/mimis latihan standar kompetisi.",
+        kebutuhan: "Dukungan pengadaan mimis latihan 20 kaleng.",
+        rekomendasi: "Perbaiki ketertiban logbook pelatih dan bantu alokasi amunisi latihan.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-007", caborId: "CBR-55", date: "2026-12-09", officer: "Rudi Setiawan",
+        hadir: 13, totalAtlet: 14,
+        adminItems: [2, 2, 2, 2, 1],
+        adminNotes: ["Lengkap", "Rutin", "Rutin", "Terbaru", "Ada"],
+        obsScores: [4, 4, 3, 4, 4, 4, 4],
+        obsNotes: "Sparring internal berjalan kompetitif",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "Sirkuit Jatim", tryOutResult: "2 Emas, 2 Perak",
+        targetEmas: 4, targetPerak: 3, targetPerunggu: 4, progresManual: 84,
+        kendala: "Stok shuttlecock latihan menipis untuk bulan Desember.",
+        kebutuhan: "Tambahan 15 slop shuttlecock.",
+        rekomendasi: "Salurkan stok shuttlecock dari gudang KONI.",
+        urgensi: "Hijau", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-008", caborId: "CBR-66", date: "2026-12-08", officer: "Ferry Setiawan",
+        hadir: 12, totalAtlet: 14,
+        adminItems: [2, 2, 1, 2, 2],
+        adminNotes: ["Lengkap", "Rutin", "Kadang terlambat isi", "Terbaru", "Ada"],
+        obsScores: [3, 4, 4, 3, 4, 3, 4],
+        obsNotes: "Latihan poomsae dan kyorugi terpisah rapi",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "Bupati Cup 2026", tryOutResult: "4 Emas, 5 Perak",
+        targetEmas: 6, targetPerak: 4, targetPerunggu: 5, progresManual: 82,
+        kendala: "Sensor PSS (Pelindung Tubuh Elektronik) pinjaman hanya 1 set.",
+        kebutuhan: "Sewa atau pinjam 1 set PSS tambahan untuk simulasi tanding.",
+        rekomendasi: "Koordinasikan peminjaman PSS dengan Pengprov saat uji coba.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-009", caborId: "CBR-34", date: "2026-12-07", officer: "Nancy",
+        hadir: 12, totalAtlet: 15,
+        adminItems: [1, 2, 1, 1, 1],
+        adminNotes: ["Belum lengkap", "Rutin", "Tidak rutin", "Data lama", "Ada"],
+        obsScores: [3, 3, 3, 3, 3, 3, 3],
+        obsNotes: "Masih adaptasi program fisik",
+        periodisasi: "Persiapan Umum",
+        tryOutEvent: "Kejuaraan Forki Regional", tryOutResult: "2 Emas, 1 Perak, 4 Perunggu",
+        targetEmas: 4, targetPerak: 3, targetPerunggu: 5, progresManual: 68,
+        kendala: "Dokumen program meso dan mikro belum disetor ke Binpres.",
+        kebutuhan: "Pendampingan penyusunan periodisasi oleh tim Binpres Bapel.",
+        rekomendasi: "Panggil pelatih kepala untuk asistensi penyusunan program latihan.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-010", caborId: "CBR-16", date: "2026-12-09", officer: "Amran Ali Saibo",
+        hadir: 18, totalAtlet: 24,
+        adminItems: [1, 1, 0, 1, 0],
+        adminNotes: ["Belum lengkap", "Sebagian", "Tidak ada logbook", "Data lama", "Belum ada rekam medis"],
+        obsScores: [2, 2, 2, 3, 2, 2, 2],
+        obsNotes: "Beberapa pemain absen tanpa keterangan, lapangan becek setelah hujan",
+        periodisasi: "Persiapan Umum",
+        tryOutEvent: "Uji Coba Lokal", tryOutResult: "Menang 2-1",
+        targetEmas: 1, targetPerak: 0, targetPerunggu: 1, progresManual: 52,
+        kendala: "Drainase lapangan latihan tergenang saat hujan dan ketertiban administrasi pelatih rendah.",
+        kebutuhan: "Pengecekan drainase venue & teguran administratif kelengkapan logbook.",
+        rekomendasi: "Status Kritis: Ketua Bapel & Binpres perlu evaluasi langsung minggu ini.",
+        urgensi: "Merah", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-011", caborId: "CBR-77", date: "2026-12-08", officer: "Sugeng Purnomo",
+        hadir: 9, totalAtlet: 10,
+        adminItems: [2, 2, 2, 2, 2],
+        adminNotes: ["Lengkap", "Rutin", "Rutin", "Terbaru", "Ada"],
+        obsScores: [4, 4, 4, 4, 4, 3, 3],
+        obsNotes: "Latihan jalan raya dikawal mobil pengiring",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "Tour de Jatim Amateur", tryOutResult: "2 Emas, 2 Perak",
+        targetEmas: 4, targetPerak: 3, targetPerunggu: 2, progresManual: 85,
+        kendala: "Area venue Porprov untuk balap sepeda di daftar Monev belum terisi.",
+        kebutuhan: "Konfirmasi rute resmi Porprov Surabaya dari PB Porprov.",
+        rekomendasi: "Admin perbarui Master Data venue dan jadwalkan survei rute.",
+        urgensi: "Hijau", synced: true, sigPelatih: true, sigMonev: true
+      },
+      {
+        id: "MNV-2026-012", caborId: "CBR-19", date: "2026-12-07", officer: "Amran Ali Saibo",
+        hadir: 10, totalAtlet: 10,
+        adminItems: [2, 2, 2, 2, 1],
+        adminNotes: ["Lengkap", "Rutin", "Rutin", "Terbaru", "Ada"],
+        obsScores: [4, 4, 4, 4, 4, 3, 4],
+        obsNotes: "Kecepatan lintasan 500m sangat konsisten",
+        periodisasi: "Persiapan Khusus",
+        tryOutEvent: "Piala Walikota Surabaya", tryOutResult: "5 Emas, 2 Perak",
+        targetEmas: 6, targetPerak: 3, targetPerunggu: 2, progresManual: 89,
+        kendala: "Bearing roda beberapa atlet mulai aus.",
+        kebutuhan: "Pengadaan 8 set bearing kompetisi menjelang Tahap 2.",
+        rekomendasi: "Setujui pengadaan bearing untuk cabor prioritas emas.",
+        urgensi: "Kuning", synced: true, sigPelatih: true, sigMonev: true
+      }
+    ];
+
+    // Initial Tickets linked to Bagian V & Cabor Daily Reports
+    const INITIAL_TICKETS = [
+      {
+        id: "TKT-001", caborId: "CBR-29", caborName: "Angkat Besi", officer: "Rudi Kurnia",
+        kategori: "Medis & Sarpras", urgensi: "Merah", status: "Diproses",
+        bidang: "Tim Medis / Fisioterapi & Sarpras",
+        judul: "Atlet nyeri pinggang bawah & 2 piringan beban retak",
+        deskripsi: "Butuh kunjungan fisioterapis Bapel minggu ini serta penggantian 2 piringan beban 15kg.",
+        tanggal: "2026-12-09", arahanKoni: "Segera tangani cedera atlet hari ini juga, jangan dipaksa angkat beban berat.",
+        catatanTindakLanjut: "Fisioterapis dijadwalkan hadir Kamis 15.00 WIB; stok piringan sedang dicek."
+      },
+      {
+        id: "TKT-002", caborId: "CBR-16", caborName: "Sepak Bola", officer: "Amran Ali Saibo",
+        kategori: "Venue & Administrasi", urgensi: "Merah", status: "Menunggu",
+        bidang: "Binpres & Sarpras",
+        judul: "Lapangan tergenang saat hujan & logbook belum dibuat",
+        deskripsi: "Drainase lapangan latihan tergenang dan pelatih belum melengkapi program serta logbook.",
+        tanggal: "2026-12-09", arahanKoni: "",
+        catatanTindakLanjut: ""
+      },
+      {
+        id: "TKT-003", caborId: "CBR-31", caborName: "Atletik", officer: "Rudi Kurnia",
+        kategori: "Dispensasi", urgensi: "Kuning", status: "Diproses",
+        bidang: "Kesekretariatan",
+        judul: "Surat dispensasi ujian sekolah untuk 4 atlet pelajar",
+        deskripsi: "Jadwal latihan sore bentrok dengan persiapan ujian dan jadwal tambahan sekolah.",
+        tanggal: "2026-12-06", arahanKoni: "",
+        catatanTindakLanjut: "Draf surat sedang ditandatangani Ketua Bapel untuk dikirim ke 4 SMA."
+      },
+      {
+        id: "TKT-004", caborId: "CBR-10", caborName: "Pencak Silat", officer: "Beni Hadi Kuswoyo",
+        kategori: "Alat Latihan", urgensi: "Kuning", status: "Menunggu",
+        bidang: "Sarpras",
+        judul: "Pengadaan 2 set pelindung sudut matras tanding",
+        deskripsi: "Pelindung sudut matras di padepokan sudah sobek, berisiko saat latihan bantingan.",
+        tanggal: "2026-12-08", arahanKoni: "",
+        catatanTindakLanjut: ""
+      },
+      {
+        id: "TKT-005", caborId: "CBR-55", caborName: "Bulu Tangkis", officer: "Rudi Setiawan",
+        kategori: "Alat Latihan", urgensi: "Hijau", status: "Selesai",
+        bidang: "Sarpras",
+        judul: "Tambahan 15 slop shuttlecock latihan Desember",
+        deskripsi: "Stok shuttlecock habis lebih cepat karena intensitas sparring meningkat.",
+        tanggal: "2026-12-09", arahanKoni: "",
+        catatanTindakLanjut: "15 slop sudah diserahkan ke Pelatih Kepala tanggal 10 Des 2026."
+      }
+    ];
+
+    // =========================================================================
+    // 2. STATE MANAGEMENT (with safe localStorage persistence)
+    // =========================================================================
+    const STORAGE_KEY = "sip_porprov_sidoarjo_v1";
+
+    // Tempel URL Web App Google Apps Script (Code.gs) di sini untuk sinkronisasi otomatis:
+    const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzejUUKRE2zNsKX3Oho4x7B0z3vKn_Xa15WiIGQwwz8QbGpF26oYYaw1LHdSGFpFH2PLQ/exec";
+
+    const ROLE_PINS = {
+      ketua_koni: ["1001"],
+      ketua_bapel: ["2001"],
+      bidang_bapel: ["3001"],
+      tim_monev: ["4003", "1234"],
+      cabor: ["5001", "1234"],
+      admin: ["9999"]
+    };
+
+    let appState = {
+      isAuthenticated: false,
+      role: "ketua_koni",
+      selectedOfficer: "Beni Hadi Kuswoyo",
+      selectedCaborId: "CBR-10",
+      activeTab: "dashboard",
+      isOffline: false,
+      gasUrl: GAS_WEBAPP_URL,
+      lastSyncTime: "",
+      reports: [...INITIAL_REPORTS],
+      offlineQueue: [],
+      tickets: [...INITIAL_TICKETS],
+      cabors: JSON.parse(JSON.stringify(caborMaster)),
+      searchQuery: "",
+      filterVenue: "Semua",
+      filterStatus: "Semua",
+      filterPeriod: "Semua",
+      filterTicketUrgency: "Semua"
+    };
+
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        appState.gasUrl = GAS_WEBAPP_URL;
+        if (parsed.lastSyncTime !== undefined) appState.lastSyncTime = parsed.lastSyncTime;
+        if (parsed.reports) appState.reports = parsed.reports;
+        if (parsed.offlineQueue) appState.offlineQueue = parsed.offlineQueue;
+        if (parsed.tickets) appState.tickets = parsed.tickets;
+        if (parsed.cabors) appState.cabors = parsed.cabors;
+      }
+    } catch (e) { /* Ignore storage errors in restricted iframe */ }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          gasUrl: appState.gasUrl,
+          lastSyncTime: appState.lastSyncTime,
+          reports: appState.reports,
+          offlineQueue: appState.offlineQueue,
+          tickets: appState.tickets,
+          cabors: appState.cabors
+        }));
+      } catch (e) { /* Ignore */ }
+    }
+
+    // =========================================================================
+    // 2B. GOOGLE APPS SCRIPT CONNECTOR (doGet / doPost)
+    // =========================================================================
+    async function fetchFromGasGet() {
+      if (!appState.gasUrl) return false;
+      const url = appState.gasUrl.trim() + (appState.gasUrl.includes("?") ? "&" : "?") + "action=getAll";
+      const res = await fetch(url);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const json = await res.json();
+      if (json.status !== "ok") throw new Error(json.message || "Respon server tidak valid");
+
+      if (Array.isArray(json.master_cabor) && json.master_cabor.length > 0) {
+        appState.cabors = json.master_cabor.map(r => ({
+          id: r.cabor_id,
+          groupNo: Number(r.group_no),
+          name: r.nama_cabor,
+          venue: r.area_venue || "Belum Diisi",
+          officer: r.petugas_monev,
+          officerPhone: r.no_wa_monev || "-",
+          ketuaPengkab: r.ketua_pengkab || "",
+          pelatihKepala: r.pelatih_kepala || "",
+          jmlPelatih: Number(r.jml_pelatih || 0),
+          putra: Number(r.atlet_putra || 0),
+          putri: Number(r.atlet_putri || 0),
+          lokasiLatihan: r.lokasi_latihan || "",
+          jadwalRutin: r.jadwal_rutin || ""
+        }));
+      }
+      if (Array.isArray(json.laporan_monev)) {
+        appState.reports = json.laporan_monev.map(r => {
+          let aItems = [2, 2, 2, 2, 2];
+          let oScores = [4, 4, 4, 4, 4, 4, 4];
+          try { aItems = JSON.parse(r.admin_items_json || "[2,2,2,2,2]"); } catch (e) {}
+          try { oScores = JSON.parse(r.obs_scores_json || "[4,4,4,4,4,4,4]"); } catch (e) {}
+          return {
+            id: r.report_id,
+            caborId: r.cabor_id,
+            date: String(r.tanggal_monev || "").slice(0, 10),
+            officer: r.petugas_monev,
+            hadir: Number(r.hadir_atlet || 0),
+            totalAtlet: Number(r.total_atlet || 0),
+            adminItems: aItems,
+            adminNotes: ["", "", "", "", ""],
+            obsScores: oScores,
+            obsNotes: "",
+            periodisasi: r.periodisasi || "",
+            tryOutEvent: r.tryout_event || "-",
+            tryOutResult: r.tryout_hasil || "-",
+            targetEmas: Number(r.target_emas || 0),
+            targetPerak: Number(r.target_perak || 0),
+            targetPerunggu: Number(r.target_perunggu || 0),
+            progresManual: Number(r.progres_manual_pct || 0),
+            kendala: r.kendala || "Tidak ada kendala.",
+            kebutuhan: r.kebutuhan || "-",
+            rekomendasi: r.rekomendasi || "-",
+            urgensi: r.urgensi || "Hijau",
+            synced: true,
+            sigPelatih: true,
+            sigMonev: true,
+            ttdPelatihUrl: r.ttd_pelatih_url || "",
+            ttdMonevUrl: r.ttd_monev_url || ""
+          };
+        });
+      }
+      if (Array.isArray(json.tiket_kendala)) {
+        appState.tickets = json.tiket_kendala.map(t => ({
+          id: t.ticket_id,
+          caborId: t.cabor_id,
+          caborName: t.nama_cabor,
+          officer: t.petugas_monev,
+          kategori: t.kategori || "Umum",
+          urgensi: t.urgensi || "Kuning",
+          status: t.status || "Menunggu",
+          bidang: t.bidang || "Bapel",
+          judul: t.judul || "",
+          deskripsi: t.deskripsi || "",
+          tanggal: String(t.tanggal_lapor || "").slice(0, 10),
+          arahanKoni: t.arahan_koni || "",
+          catatanTindakLanjut: t.catatan_tindak_lanjut || ""
+        }));
+      }
+      appState.lastSyncTime = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+      saveState();
+      return true;
+    }
+
+    async function postToGas(action, data) {
+      if (!appState.gasUrl || appState.isOffline) return null;
+      try {
+        const res = await fetch(appState.gasUrl.trim(), {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action, data })
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const json = await res.json();
+        if (json.status === "ok") {
+          appState.lastSyncTime = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+          saveState();
+        }
+        return json;
+      } catch (err) {
+        showToast("Gagal sinkronisasi ke Google Sheets (" + err.message + "). Data tetap tersimpan lokal.", "warning");
+        return null;
+      }
+    }
+
+    // Role definitions & access rules
+    const ROLE_CONFIG = {
+      ketua_koni: {
+        label: "Ketua KONI",
+        desc: "Read-Only Eksekutif • Cari Cabor/PIC Monev • Beri Arahan Strategis",
+        tabs: ["dashboard", "directory", "tickets"]
+      },
+      ketua_bapel: {
+        label: "Ketua Bapel",
+        desc: "Operasional Penuh • Disposisi Tiket SLA • Pantau Kinerja 20 Petugas Monev",
+        tabs: ["dashboard", "directory", "tickets"]
+      },
+      bidang_bapel: {
+        label: "Bidang Teknis Bapel",
+        desc: "Eksekusi Tiket Kendala (Sarpras, Medis, Binpres, Kesekretariatan)",
+        tabs: ["tickets", "directory", "dashboard"]
+      },
+      tim_monev: {
+        label: "Tim Monev",
+        desc: "Input E-Monev On-The-Spot • Terkunci Khusus Cabor Binaan • Mode Offline",
+        tabs: ["emonev", "directory", "tickets"]
+      },
+      cabor: {
+        label: "Perwakilan Cabor",
+        desc: "Pantau Rapor Cabor Sendiri • Kirim Laporan Kendala Harian",
+        tabs: ["cabor_portal"]
+      },
+      admin: {
+        label: "Super Admin",
+        desc: "Kelola Master Data 77 Cabor & Lengkapi Area Venue",
+        tabs: ["master", "dashboard", "directory", "tickets", "emonev"]
+      }
+    };
+
+    const TAB_META = {
+      dashboard: { label: "Dashboard Eksekutif", icon: "layout-dashboard" },
+      directory: { label: "Direktori 77 Cabor & Monev", icon: "users" },
+      emonev: { label: "Input E-Monev (Lapangan)", icon: "clipboard-check" },
+      tickets: { label: "Tiket Kendala & SLA", icon: "alert-triangle" },
+      cabor_portal: { label: "Portal Cabor", icon: "shield-check" },
+      master: { label: "Master Data", icon: "database" }
+    };
+
+    let chartInstances = {};
+
+    // =========================================================================
+    // 3. UTILITIES & TOASTS
+    // =========================================================================
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const colors = {
+        success: "bg-emerald-600 text-white border-emerald-500",
+        warning: "bg-amber-500 text-slate-950 border-amber-400",
+        error: "bg-rose-600 text-white border-rose-500",
+        info: "bg-slate-800 text-white border-slate-700"
+      };
+      const el = document.createElement("div");
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${message}</span><button type="button" class="opacity-75 hover:opacity-100 font-bold">✕</button>`;
+      el.querySelector("button").addEventListener("click", () => el.remove());
+      container.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
+    }
+
+    const TODAY_REF = new Date("2026-12-11T00:00:00");
+
+    function getReportsForCabor(caborId) {
+      return appState.reports
+        .filter(r => r.caborId === caborId)
+        .sort((a, b) => String(a.date).localeCompare(String(b.date)));
+    }
+
+    function getLatestReportForCabor(caborId) {
+      const list = getReportsForCabor(caborId);
+      if (!list.length) return null;
+      return list[list.length - 1];
+    }
+
+    function getDaysSince(dateStr) {
+      if (!dateStr) return null;
+      const d = new Date(dateStr + "T00:00:00");
+      if (isNaN(d.getTime())) return null;
+      return Math.max(0, Math.round((TODAY_REF - d) / (1000 * 60 * 60 * 24)));
+    }
+
+    function formatAgeBadge(dateStr) {
+      const days = getDaysSince(dateStr);
+      if (days === null) return `<span class="text-slate-400 italic">Belum pernah</span>`;
+      if (days === 0) return `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">Hari ini</span>`;
+      if (days <= 7) return `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">${days} hari lalu</span>`;
+      return `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-semibold">${days} hari lalu</span>`;
+    }
+
+    function getCaborSummary(cabor) {
+      const rep = getLatestReportForCabor(cabor.id);
+      if (!rep) {
+        return { report: null, scores: null, band: getStatusBand(null), pointsEst: 0 };
+      }
+      const scores = computeComposite(rep.adminItems, rep.obsScores);
+      const band = getStatusBand(scores.total);
+      // Porprov point rule estimation: Emas=4, Perak=2, Perunggu=1 (standard multi-event weighting)
+      const pointsEst = (Number(rep.targetEmas) * 4) + (Number(rep.targetPerak) * 2) + (Number(rep.targetPerunggu) * 1);
+      return { report: rep, scores, band, pointsEst };
+    }
+
+    function getGlobalStats() {
+      let monitored = 0;
+      let scoreSum = 0;
+      let prima = 0, pembinaan = 0, kritis = 0, belum = 0;
+      let totalPointsEst = 0;
+      let totalEmas = 0, totalPerak = 0, totalPerunggu = 0;
+
+      appState.cabors.forEach(c => {
+        const s = getCaborSummary(c);
+        if (s.scores) {
+          monitored++;
+          scoreSum += s.scores.total;
+          totalPointsEst += s.pointsEst;
+          totalEmas += Number(s.report.targetEmas || 0);
+          totalPerak += Number(s.report.targetPerak || 0);
+          totalPerunggu += Number(s.report.targetPerunggu || 0);
+          if (s.scores.total >= 80) prima++;
+          else if (s.scores.total >= 60) pembinaan++;
+          else kritis++;
+        } else {
+          belum++;
+        }
+      });
+
+      const avgScore = monitored ? Math.round(scoreSum / monitored) : 0;
+      const openCriticalTickets = appState.tickets.filter(t => t.urgensi === "Merah" && t.status !== "Selesai").length;
+      const openTickets = appState.tickets.filter(t => t.status !== "Selesai").length;
+
+      return {
+        totalCabor: appState.cabors.length,
+        monitored, avgScore, prima, pembinaan, kritis, belum,
+        totalPointsEst, totalEmas, totalPerak, totalPerunggu,
+        openCriticalTickets, openTickets
+      };
+    }
+
+    // =========================================================================
+    // 4. HEADER & NAVIGATION RENDERING
+    // =========================================================================
+    function renderHeaderControls() {
+      const roleCfg = ROLE_CONFIG[appState.role];
+      if (!roleCfg.tabs.includes(appState.activeTab)) {
+        appState.activeTab = roleCfg.tabs[0];
+      }
+
+      // Logged-in User Label
+      const userLbl = document.getElementById("logged-user-label");
+      if (userLbl) {
+        if (appState.role === "tim_monev") {
+          userLbl.textContent = "Monev: " + appState.selectedOfficer;
+        } else if (appState.role === "cabor") {
+          const cb = appState.cabors.find(x => x.id === appState.selectedCaborId);
+          userLbl.textContent = "Cabor: " + (cb ? cb.name : "");
+        } else {
+          userLbl.textContent = roleCfg.label;
+        }
+      }
+
+      // Tabs
+      const tabsEl = document.getElementById("main-tabs");
+      tabsEl.innerHTML = roleCfg.tabs.map(tKey => {
+        const meta = TAB_META[tKey];
+        const active = appState.activeTab === tKey;
+        const badge = tKey === "tickets" ? `<span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] ${active ? "bg-emerald-600 text-white" : "bg-rose-500/20 text-rose-300"}">${appState.tickets.filter(t => t.status !== "Selesai").length}</span>` : "";
+        return `
+          <button type="button" data-tab="${tKey}" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${active ? "bg-emerald-500 text-slate-950 shadow-sm" : "text-slate-300 hover:bg-slate-700/70 hover:text-white"}">
+            <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
+            <span>${meta.label}</span>
+            ${badge}
+          </button>
+        `;
+      }).join("");
+
+      tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          appState.activeTab = btn.dataset.tab;
+          renderAll();
+        });
+      });
+
+      // Role badge info
+      document.getElementById("role-badge-info").innerHTML = `
+        <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i>
+        <span>${roleCfg.desc}</span>
+      `;
+
+      // Network / Offline Sync UI
+      const netBtn = document.getElementById("btn-network-toggle");
+      const netDot = document.getElementById("network-dot");
+      const netLabel = document.getElementById("network-label");
+      if (appState.isOffline) {
+        netBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25";
+        netDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        netLabel.textContent = "Mode Offline (Venue Minim Sinyal)";
+      } else {
+        netBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25";
+        netDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        netLabel.textContent = "Mode Online";
+      }
+
+      const syncBtn = document.getElementById("btn-sync-queue");
+      const syncCount = document.getElementById("sync-count");
+      syncCount.textContent = appState.offlineQueue.length;
+      if (appState.offlineQueue.length > 0) {
+        syncBtn.classList.remove("hidden");
+      } else {
+        syncBtn.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 5. TAB 1: DASHBOARD EKSEKUTIF
+    // =========================================================================
+    function renderDashboard() {
+      const stats = getGlobalStats();
+      const targetPoin = 1000;
+      const pctTarget = Math.min(100, Math.round((stats.totalPointsEst / targetPoin) * 100));
+
+      const main = document.getElementById("app-content");
+      main.innerHTML = `
+        <div class="space-y-6">
+          <!-- Top Executive Action & Quick Search for Ketua KONI / Ketua Bapel -->
+          <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <h2 class="text-lg sm:text-xl font-bold">Pantauan Prestasi & Kesiapan Puslatkab 2027</h2>
+              <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                Rumus Otomatis: <span class="text-emerald-300 font-semibold">30% Administrasi + 70% Observasi Lapangan</span> &bull; Target KONI Sidoarjo: <span class="font-semibold text-white">1.000 Poin</span>
+              </p>
+            </div>
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+              <div class="relative flex-1 sm:w-72">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="dash-quick-search" type="text" value="${appState.searchQuery}" placeholder="Cari cabor atau petugas Monev..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/60 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+              </div>
+              <button id="btn-dash-go-dir" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition whitespace-nowrap">
+                Lihat 77 Cabor
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick Search Live Results (when typing) -->
+          <div id="dash-search-results" class="${appState.searchQuery.trim() ? "" : "hidden"} bg-white rounded-2xl border border-emerald-200 shadow-sm p-4"></div>
+
+          <!-- KPI Cards (Clickable for Details) -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button id="kpi-card-monitored" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition group cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cabor Terpantau</span>
+                <span class="p-2 rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-100"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold text-slate-900">${stats.monitored}</span>
+                <span class="text-xs font-medium text-slate-500">/ ${stats.totalCabor} Cabor</span>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <p class="text-[11px] text-slate-500">${stats.belum} belum di-Monev</p>
+                <span class="text-[11px] font-semibold text-blue-600 group-hover:underline">Lihat detail &rarr;</span>
+              </div>
+            </button>
+
+            <button id="kpi-card-score" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition group cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rata-rata Skor Kesiapan</span>
+                <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100"><i data-lucide="activity" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold text-slate-900">${stats.avgScore}%</span>
+                <span class="text-xs font-semibold ${stats.avgScore >= 80 ? "text-emerald-600" : stats.avgScore >= 60 ? "text-amber-600" : "text-rose-600"}">
+                  ${stats.avgScore >= 80 ? "Prima" : stats.avgScore >= 60 ? "Perlu Pembinaan" : "Kritis"}
+                </span>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <p class="text-[11px] text-slate-500">${stats.prima} Prima &bull; ${stats.pembinaan} Pemb. &bull; ${stats.kritis} Kritis</p>
+                <span class="text-[11px] font-semibold text-emerald-600 group-hover:underline">Rincian &rarr;</span>
+              </div>
+            </button>
+
+            <button id="kpi-card-points" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition group cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Proyeksi Poin (Terinput)</span>
+                <span class="p-2 rounded-lg bg-amber-50 text-amber-600 group-hover:bg-amber-100"><i data-lucide="trophy" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold text-slate-900">${stats.totalPointsEst}</span>
+                <span class="text-xs font-medium text-slate-500">/ 1.000 Poin (${pctTarget}%)</span>
+              </div>
+              <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
+                <div class="bg-amber-500 h-1.5 rounded-full" style="width: ${pctTarget}%"></div>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <p class="text-[11px] text-slate-500">${stats.totalEmas}E &bull; ${stats.totalPerak}P &bull; ${stats.totalPerunggu}Pr</p>
+                <span class="text-[11px] font-semibold text-amber-600 group-hover:underline">Poin cabor &rarr;</span>
+              </div>
+            </button>
+
+            <button id="kpi-card-tickets" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition group cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kendala & SLA Terbuka</span>
+                <span class="p-2 rounded-lg bg-rose-50 text-rose-600 group-hover:bg-rose-100"><i data-lucide="alert-octagon" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 flex items-baseline gap-2">
+                <span class="text-2xl font-extrabold text-rose-600">${stats.openCriticalTickets}</span>
+                <span class="text-xs font-semibold text-slate-600">Kritis (Merah)</span>
+              </div>
+              <div class="flex items-center justify-between mt-1.5">
+                <p class="text-[11px] text-slate-500">Total ${stats.openTickets} tiket aktif</p>
+                <span class="text-[11px] font-semibold text-rose-600 group-hover:underline">Buka daftar &rarr;</span>
+              </div>
+            </button>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Distribusi Kesiapan Cabor</h3>
+                  <p class="text-xs text-slate-500">Berdasarkan Skor Gabungan Otomatis (30% Admin + 70% Observasi)</p>
+                </div>
+              </div>
+              <div class="relative h-64">
+                <canvas id="chart-status"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <div>
+                  <h3 class="font-bold text-slate-900 text-sm">Skor Kesiapan Cabor Terpantau</h3>
+                  <p class="text-xs text-slate-500">Klik nama cabor pada Direktori untuk rincian PDF & kontak PIC</p>
+                </div>
+              </div>
+              <div class="relative h-64">
+                <canvas id="chart-cabor-scores"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Row: Critical Tickets & Officer Workload Summary -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
+                  Eskalasi Kendala Prioritas (Merah & Kuning)
+                </h3>
+                <button id="btn-dash-tickets" type="button" class="text-xs font-semibold text-emerald-600 hover:underline">Kelola Semua</button>
+              </div>
+              <div class="space-y-3">
+                ${appState.tickets.filter(t => t.status !== "Selesai").slice(0, 4).map(t => `
+                  <div class="p-3 rounded-xl border ${t.urgensi === "Merah" ? "border-rose-200 bg-rose-50/40" : "border-amber-200 bg-amber-50/40"} flex items-start justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.urgensi === "Merah" ? "bg-rose-600 text-white" : "bg-amber-500 text-slate-950"}">${t.urgensi}</span>
+                        <span class="font-bold text-xs text-slate-900">${t.caborName}</span>
+                        <span class="text-[11px] text-slate-500">&bull; PIC: ${t.officer}</span>
+                      </div>
+                      <p class="text-xs font-medium text-slate-800 mt-1">${t.judul}</p>
+                      ${t.arahanKoni ? `<p class="text-[11px] text-blue-700 mt-1 font-medium">Arahan Ketua KONI: "${t.arahanKoni}"</p>` : ""}
+                    </div>
+                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">${t.status}</span>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-bold text-slate-900 text-sm">Kepatuhan Laporan 20 Petugas Monev</h3>
+                <span class="text-xs text-slate-500">Progress per Klaster Venue</span>
+              </div>
+              <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 pr-1">
+                ${MONEV_GROUPS.map(g => {
+                  const grpCabors = appState.cabors.filter(c => c.groupNo === g.no);
+                  const doneCount = grpCabors.filter(c => getLatestReportForCabor(c.id) !== null).length;
+                  return `
+                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-slate-50 rounded-lg px-2 transition">
+                      <button type="button" data-officer-detail="${g.officer}" class="btn-officer-detail text-left flex-1 cursor-pointer">
+                        <p class="font-semibold text-slate-800 hover:text-emerald-700">${g.no}. ${g.officer}</p>
+                        <p class="text-[11px] text-slate-500">${g.venue || "Venue belum diisi"} &bull; ${grpCabors.map(c => c.name).join(", ")}</p>
+                      </button>
+                      <div class="flex items-center gap-2 shrink-0">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${doneCount > 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}">${doneCount}/${grpCabors.length}</span>
+                        <button type="button" data-pic="${g.officer}" class="btn-contact-pic p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-emerald-600" title="Hubungi Petugas">
+                          <i data-lucide="phone" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Bind quick search
+      const searchInput = document.getElementById("dash-quick-search");
+      searchInput.addEventListener("input", (e) => {
+        appState.searchQuery = e.target.value;
+        renderDashSearchResults();
+      });
+      if (appState.searchQuery.trim()) renderDashSearchResults();
+
+      document.getElementById("btn-dash-go-dir").addEventListener("click", () => {
+        appState.activeTab = "directory";
+        renderAll();
+      });
+      document.getElementById("btn-dash-tickets").addEventListener("click", () => {
+        appState.activeTab = "tickets";
+        renderAll();
+      });
+      document.getElementById("kpi-card-monitored").addEventListener("click", openKpiMonitoredModal);
+      document.getElementById("kpi-card-score").addEventListener("click", openKpiScoreModal);
+      document.getElementById("kpi-card-points").addEventListener("click", openKpiPointsModal);
+      document.getElementById("kpi-card-tickets").addEventListener("click", openKpiTicketsModal);
+
+      main.querySelectorAll(".btn-officer-detail").forEach(btn => {
+        btn.addEventListener("click", () => openOfficerDetailModal(btn.dataset.officerDetail));
+      });
+      main.querySelectorAll(".btn-contact-pic").forEach(btn => {
+        btn.addEventListener("click", () => openContactModal(btn.dataset.pic));
+      });
+
+      renderDashboardCharts(stats);
+    }
+
+    function renderDashSearchResults() {
+      const box = document.getElementById("dash-search-results");
+      if (!box) return;
+      const q = appState.searchQuery.trim().toLowerCase();
+      if (!q) {
+        box.classList.add("hidden");
+        return;
+      }
+      const matches = appState.cabors.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.officer.toLowerCase().includes(q) ||
+        c.venue.toLowerCase().includes(q)
+      ).slice(0, 8);
+
+      box.classList.remove("hidden");
+      if (!matches.length) {
+        box.innerHTML = `<p class="text-xs text-slate-500">Tidak ditemukan cabor atau petugas Monev yang cocok dengan "<strong>${appState.searchQuery}</strong>".</p>`;
+        return;
+      }
+      box.innerHTML = `
+        <p class="text-xs font-bold text-slate-700 mb-2">Hasil Pencarian Cepat (${matches.length} ditemukan):</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          ${matches.map(c => {
+            const sum = getCaborSummary(c);
+            return `
+              <div class="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="font-bold text-xs text-slate-900">${c.name}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "%" : "Belum"}</span>
+                  </div>
+                  <p class="text-[11px] text-slate-600 mt-1">PIC: <strong>${c.officer}</strong></p>
+                  <p class="text-[11px] text-slate-500">Venue: ${c.venue}</p>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" data-cid="${c.id}" class="btn-view-cabor flex-1 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800">Rapor</button>
+                  <button type="button" data-pic="${c.officer}" class="btn-contact-pic px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-semibold hover:bg-emerald-200">Kontak PIC</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+      box.querySelectorAll(".btn-view-cabor").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.cid)));
+      box.querySelectorAll(".btn-contact-pic").forEach(b => b.addEventListener("click", () => openContactModal(b.dataset.pic)));
+    }
+
+    function renderDashboardCharts(stats) {
+      if (chartInstances.status) chartInstances.status.destroy();
+      if (chartInstances.scores) chartInstances.scores.destroy();
+
+      const ctx1 = document.getElementById("chart-status");
+      if (ctx1) {
+        chartInstances.status = new Chart(ctx1, {
+          type: "doughnut",
+          data: {
+            labels: ["Prima (80-100%)", "Perlu Pembinaan (60-79%)", "Kritis (<60%)", "Belum Monev"],
+            datasets: [{
+              data: [stats.prima, stats.pembinaan, stats.kritis, stats.belum],
+              backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#cbd5e1"],
+              borderWidth: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } } }
+          }
+        });
+      }
+
+      const monitoredList = appState.cabors
+        .map(c => ({ name: c.name, sum: getCaborSummary(c) }))
+        .filter(x => x.sum.scores !== null)
+        .sort((a, b) => b.sum.scores.total - a.sum.scores.total)
+        .slice(0, 12);
+
+      const ctx2 = document.getElementById("chart-cabor-scores");
+      if (ctx2) {
+        chartInstances.scores = new Chart(ctx2, {
+          type: "bar",
+          data: {
+            labels: monitoredList.map(x => x.name),
+            datasets: [{
+              label: "Skor Gabungan (%)",
+              data: monitoredList.map(x => x.sum.scores.total),
+              backgroundColor: monitoredList.map(x => x.sum.scores.total >= 80 ? "#10b981" : x.sum.scores.total >= 60 ? "#f59e0b" : "#ef4444"),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: { beginAtZero: true, max: 100, ticks: { font: { size: 10 } } },
+              x: { ticks: { font: { size: 10 } } }
+            },
+            plugins: { legend: { display: false } }
+          }
+        });
+      }
+    }
+
+    // =========================================================================
+    // 6. TAB 2: DIREKTORI 77 CABOR & PETUGAS MONEV
+    // =========================================================================
+    function renderDirectory() {
+      const venues = ["Semua", ...new Set(appState.cabors.map(c => c.venue))];
+      const filtered = appState.cabors.filter(c => {
+        if (appState.role === "tim_monev" && c.officer !== appState.selectedOfficer) {
+          // Tim Monev can view all in directory or highlight theirs; let's add toggle or show all with badge
+        }
+        const q = appState.searchQuery.trim().toLowerCase();
+        const matchQ = !q || c.name.toLowerCase().includes(q) || c.officer.toLowerCase().includes(q) || c.venue.toLowerCase().includes(q);
+        const matchV = appState.filterVenue === "Semua" || c.venue === appState.filterVenue;
+        const sum = getCaborSummary(c);
+        const matchS = appState.filterStatus === "Semua" || sum.band.label === appState.filterStatus;
+        const days = sum.report ? getDaysSince(sum.report.date) : null;
+        let matchP = true;
+        if (appState.filterPeriod === "<=7") matchP = (days !== null && days <= 7);
+        else if (appState.filterPeriod === ">7") matchP = (days !== null && days > 7);
+        else if (appState.filterPeriod === "Belum") matchP = (days === null);
+        return matchQ && matchV && matchS && matchP;
+      });
+
+      const main = document.getElementById("app-content");
+      main.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Direktori 77 Cabang Olahraga & 20 Petugas Monev</h2>
+              <p class="text-xs text-slate-500">Klik "Lihat Rapor & PDF" untuk melihat detail laporan E-Monev atau hubungi petugas penanggung jawab.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input id="dir-search" type="text" value="${appState.searchQuery}" placeholder="Cari cabor / petugas..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-emerald-500 w-44 sm:w-56" />
+              <select id="dir-venue" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none">
+                ${venues.map(v => `<option value="${v}" ${v === appState.filterVenue ? "selected" : ""}>Venue: ${v}</option>`).join("")}
+              </select>
+              <select id="dir-status" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none">
+                ${["Semua", "Prima", "Perlu Pembinaan", "Kritis", "Belum Monev"].map(s => `<option value="${s}" ${s === appState.filterStatus ? "selected" : ""}>Status: ${s}</option>`).join("")}
+              </select>
+              <select id="dir-period" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none">
+                <option value="Semua" ${appState.filterPeriod === "Semua" ? "selected" : ""}>Periode: Semua</option>
+                <option value="<=7" ${appState.filterPeriod === "<=7" ? "selected" : ""}>Minggu Ini (&le;7 hari)</option>
+                <option value=">7" ${appState.filterPeriod === ">7" ? "selected" : ""}>Terlewat (&gt;7 hari)</option>
+                <option value="Belum" ${appState.filterPeriod === "Belum" ? "selected" : ""}>Belum Pernah</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider text-[11px]">
+                    <th class="py-3 px-4">No</th>
+                    <th class="py-3 px-4">Cabang Olahraga</th>
+                    <th class="py-3 px-4">Area Venue (Surabaya)</th>
+                    <th class="py-3 px-4">Petugas Monev (PIC)</th>
+                    <th class="py-3 px-4">Skor Kesiapan</th>
+                    <th class="py-3 px-4">Terakhir Di-Monev</th>
+                    <th class="py-3 px-4">Target Medali</th>
+                    <th class="py-3 px-4 text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${filtered.map((c, idx) => {
+                    const sum = getCaborSummary(c);
+                    const isMine = appState.role === "tim_monev" && c.officer === appState.selectedOfficer;
+                    return `
+                      <tr class="hover:bg-slate-50/80 transition ${isMine ? "bg-emerald-50/30" : ""}">
+                        <td class="py-3 px-4 font-medium text-slate-500">${idx + 1}</td>
+                        <td class="py-3 px-4">
+                          <div class="font-bold text-slate-900">${c.name}</div>
+                          <div class="text-[11px] text-slate-500">${c.putra + c.putri} Atlet (${c.putra} Pa / ${c.putri} Pi)</div>
+                        </td>
+                        <td class="py-3 px-4">
+                          <span class="${c.venue === "Belum Diisi" ? "text-rose-600 italic font-medium" : "text-slate-700"}">${c.venue}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                          <div class="flex items-center gap-1.5">
+                            <span class="font-semibold text-slate-800">${c.officer}</span>
+                            ${isMine ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Tugas Anda</span>` : ""}
+                          </div>
+                        </td>
+                        <td class="py-3 px-4">
+                          <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sum.band.badge}">
+                              ${sum.scores ? sum.scores.total + "% (" + sum.band.label + ")" : "Belum Monev"}
+                            </span>
+                          </div>
+                        </td>
+                        <td class="py-3 px-4 text-[11px]">
+                          ${sum.report ? formatAgeBadge(sum.report.date) : formatAgeBadge(null)}
+                        </td>
+                        <td class="py-3 px-4 text-slate-600">
+                          ${sum.report ? `${sum.report.targetEmas}E / ${sum.report.targetPerak}P / ${sum.report.targetPerunggu}Pr` : "-"}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                          <div class="inline-flex items-center gap-1.5">
+                            <button type="button" data-cid="${c.id}" class="btn-view-cabor px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-700 transition">Rapor & PDF</button>
+                            <button type="button" data-pic="${c.officer}" class="btn-contact-pic px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100 transition">Hubungi PIC</button>
+                          </div>
+                        </td>
+                      </tr>
+                    `;
+                  }).join("")}
+                </tbody>
+              </table>
+            </div>
+            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
+              <span>Menampilkan ${filtered.length} dari ${appState.cabors.length} cabang olahraga</span>
+              <span>Kelompok Monev 1–20 sesuai berkas resmi</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("dir-search").addEventListener("input", e => { appState.searchQuery = e.target.value; renderDirectory(); });
+      document.getElementById("dir-venue").addEventListener("change", e => { appState.filterVenue = e.target.value; renderDirectory(); });
+      document.getElementById("dir-status").addEventListener("change", e => { appState.filterStatus = e.target.value; renderDirectory(); });
+      document.getElementById("dir-period").addEventListener("change", e => { appState.filterPeriod = e.target.value; renderDirectory(); });
+      main.querySelectorAll(".btn-view-cabor").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.cid)));
+      main.querySelectorAll(".btn-contact-pic").forEach(b => b.addEventListener("click", () => openContactModal(b.dataset.pic)));
+    }
+
+    // =========================================================================
+    // 7. TAB 3: INPUT E-MONEV (BAGIAN I - VI SESUAI PDF + SIGNATURE PAD + OFFLINE)
+    // =========================================================================
+    function renderEMonevForm() {
+      const assignedCabors = appState.role === "tim_monev"
+        ? appState.cabors.filter(c => c.officer === appState.selectedOfficer)
+        : appState.cabors;
+
+      const selectedCabor = assignedCabors.find(c => c.id === appState.selectedCaborId) || assignedCabors[0];
+      appState.selectedCaborId = selectedCabor.id;
+
+      const obsLabels = [
+        "Tingkat Kehadiran Atlet saat sesi latihan berlangsung",
+        "Tingkat Kehadiran & Ketepatan Waktu Pelatih",
+        "Kesesuaian Materi Latihan dengan periodisasi/program",
+        "Intensitas & Kualitas Latihan (pemanasan, inti, pendinginan)",
+        "Kedisiplinan & Antusiasme Atlet mengikuti instruksi",
+        "Kelayakan & Ketersediaan Sarana Prasarana (alat & venue)",
+        "Penerapan Keselamatan & Kesehatan Kerja (K3) / P3K"
+      ];
+
+      const adminLabels = [
+        { name: "Dokumen Program Latihan (Makro, Meso, Mikro)", opts: ["Ada & Lengkap", "Ada, Belum Lengkap", "Tidak Ada"] },
+        { name: "Buku Presensi / Daftar Hadir (Atlet & Pelatih)", opts: ["Terisi Rutin", "Terisi Sebagian", "Tidak Ada"] },
+        { name: "Logbook / Jurnal Harian Pelatih", opts: ["Ada & Rutin", "Tidak Rutin", "Tidak Ada"] },
+        { name: "Data Tes Parameter / Fisik Atlet", opts: ["Ada (Terbaru)", "Ada (Data Lama)", "Tidak Ada"] },
+        { name: "Rekam Medis / Riwayat Cedera Atlet", opts: ["Ada", null, "Tidak Ada"] }
+      ];
+
+      const main = document.getElementById("app-content");
+      main.innerHTML = `
+        <form id="emonev-form" class="space-y-6 max-w-5xl mx-auto">
+          <!-- Top Banner & Live Composite Score -->
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Formulir Resmi Puslatkab</span>
+                ${appState.role === "tim_monev" ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Petugas: ${appState.selectedOfficer}</span>` : ""}
+              </div>
+              <h2 class="text-lg font-bold text-slate-900 mt-1.5">Input Laporan Monitoring & Evaluasi (E-Monev)</h2>
+              <p class="text-xs text-slate-500">Pilih cabor binaan, isi evaluasi lapangan, dan sahkan langsung dengan tanda tangan digital pelatih & petugas.</p>
+            </div>
+            <div class="bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center gap-4 shrink-0">
+              <div>
+                <div class="text-[10px] uppercase tracking-wider text-slate-400">Skor Gabungan Otomatis</div>
+                <div id="live-score-total" class="text-2xl font-extrabold text-emerald-400">100%</div>
+              </div>
+              <div class="text-[11px] text-slate-300 border-l border-slate-700 pl-3 space-y-0.5">
+                <div>Admin (30%): <strong id="live-score-admin">100%</strong></div>
+                <div>Observasi (70%): <strong id="live-score-obs">100%</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- BAGIAN I: IDENTITAS CABOR (Auto-fill) -->
+          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">I. IDENTITAS CABANG OLAHRAGA (AUTO-FILL MASTER DATA)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Pilih Cabang Olahraga Binaan</label>
+                <select id="f-cabor" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-emerald-50/40 font-semibold text-slate-900 focus:outline-none focus:border-emerald-500">
+                  ${assignedCabors.map(c => `<option value="${c.id}" ${c.id === selectedCabor.id ? "selected" : ""}>${c.name} (${c.venue})</option>`).join("")}
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan Monev</label>
+                <input id="f-date" type="date" value="2026-12-10" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-500" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Ketua Pengkab / Koordinator Cabor</label>
+                <input id="f-ketua" type="text" value="${selectedCabor.ketuaPengkab}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Nama Pelatih Kepala</label>
+                <input id="f-pelatih" type="text" value="${selectedCabor.pelatihKepala}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Jml Pelatih</label>
+                  <input id="f-jml-pelatih" type="number" value="${selectedCabor.jmlPelatih}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Atlet Putra</label>
+                  <input id="f-putra" type="number" value="${selectedCabor.putra}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Atlet Putri</label>
+                  <input id="f-putri" type="number" value="${selectedCabor.putri}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Lokasi & Jadwal Latihan Rutin</label>
+                <input id="f-lokasi" type="text" value="${selectedCabor.lokasiLatihan} — ${selectedCabor.jadwalRutin}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+              </div>
+            </div>
+          </section>
+
+          <!-- BAGIAN II: DATA KEHADIRAN & ADMINISTRASI LATIHAN -->
+          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">II. DATA KEHADIRAN & ADMINISTRASI LATIHAN (BOBOT 30%)</h3>
+            <div class="space-y-3 text-xs">
+              ${adminLabels.map((item, idx) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                  <div class="md:col-span-5 font-semibold text-slate-800">${idx + 1}. ${item.name}</div>
+                  <div class="md:col-span-4 flex flex-wrap gap-2">
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="radio" name="admin-${idx}" value="2" checked class="admin-radio text-emerald-600" />
+                      <span>${item.opts[0]}</span>
+                    </label>
+                    ${item.opts[1] ? `
+                      <label class="inline-flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name="admin-${idx}" value="1" class="admin-radio text-amber-500" />
+                        <span>${item.opts[1]}</span>
+                      </label>
+                    ` : ""}
+                    <label class="inline-flex items-center gap-1 cursor-pointer">
+                      <input type="radio" name="admin-${idx}" value="0" class="admin-radio text-rose-600" />
+                      <span>${item.opts[2]}</span>
+                    </label>
+                  </div>
+                  <div class="md:col-span-3">
+                    <input type="text" id="admin-note-${idx}" placeholder="Keterangan / Bukti Fisik..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </section>
+
+          <!-- BAGIAN III: EVALUASI PELAKSANAAN LATIHAN -->
+          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="font-bold text-slate-900 text-sm">III. EVALUASI PELAKSANAAN LATIHAN / OBSERVASI (BOBOT 70%)</h3>
+              <span class="text-[11px] text-slate-500">Skor: 1 = Kurang | 2 = Cukup | 3 = Baik | 4 = Sangat Baik</span>
+            </div>
+            <div class="space-y-2.5 text-xs">
+              ${obsLabels.map((label, idx) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="font-medium text-slate-800 flex-1">${idx + 1}. ${label}</div>
+                  <div class="flex items-center gap-3 shrink-0">
+                    ${idx === 0 ? `
+                      <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-300">
+                        <span class="text-[11px] text-slate-500">Hadir:</span>
+                        <input id="f-hadir" type="number" value="${selectedCabor.putra + selectedCabor.putri - 1}" class="w-10 text-center font-bold focus:outline-none" />
+                        <span class="text-slate-400">/ ${selectedCabor.putra + selectedCabor.putri}</span>
+                      </div>
+                    ` : ""}
+                    <div class="flex items-center gap-1.5">
+                      ${[1, 2, 3, 4].map(val => `
+                        <label class="cursor-pointer">
+                          <input type="radio" name="obs-${idx}" value="${val}" ${val === 4 ? "checked" : ""} class="obs-radio sr-only peer" />
+                          <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-slate-300 bg-white font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">${val}</span>
+                        </label>
+                      `).join("")}
+                    </div>
+                  </div>
+                </div>
+              `).join("")}
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Catatan Umum Observasi Tim Monev</label>
+                <input id="f-obs-note" type="text" placeholder="Contoh: Intensitas latihan baik, perlu perbaikan pemanasan..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+            </div>
+          </section>
+
+          <!-- BAGIAN IV: PERKEMBANGAN PRESTASI & TARGET -->
+          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">IV. PERKEMBANGAN PRESTASI & TARGET</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">1. Tahap Periodisasi Saat Ini</label>
+                <select id="f-periodisasi" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                  <option>Persiapan Umum</option>
+                  <option selected>Persiapan Khusus</option>
+                  <option>Pra-Kompetisi</option>
+                  <option>Kompetisi Utama</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">4. Progres Kesiapan Atlet Menuju Target (%)</label>
+                <input id="f-progres-manual" type="number" min="0" max="100" value="85" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">2. Nama Event Try-Out / Kejuaraan Terakhir</label>
+                <input id="f-tryout-event" type="text" placeholder="Contoh: Kejurprov Jatim Nov 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">Capaian Hasil / Medali Try-Out</label>
+                <input id="f-tryout-result" type="text" placeholder="Contoh: 2 Emas, 1 Perak" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+              </div>
+              <div class="md:col-span-2 grid grid-cols-3 gap-3">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Target Emas (Porprov)</label>
+                  <input id="f-emas" type="number" min="0" value="3" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Target Perak</label>
+                  <input id="f-perak" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Target Perunggu</label>
+                  <input id="f-perunggu" type="number" min="0" value="3" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- BAGIAN V: KENDALA, KEBUTUHAN MENDESAK & REKOMENDASI -->
+          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+              <h3 class="font-bold text-slate-900 text-sm">V. KENDALA, KEBUTUHAN MENDESAK & REKOMENDASI</h3>
+              <span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md font-medium">Otomatis membuat Tiket Bapel jika kendala diisi</span>
+            </div>
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div class="md:col-span-2">
+                  <label class="block font-semibold text-slate-700 mb-1">1. Kendala Utama yang Dihadapi Cabor</label>
+                  <textarea id="f-kendala" rows="2" placeholder="Teknis, Non-Teknis, Cedera Atlet, Peralatan, dll. (Kosongkan jika lancar)" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Tingkat Urgensi Tiket Bapel</label>
+                  <select id="f-urgensi" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                    <option value="Hijau">Hijau (Rutin / Info)</option>
+                    <option value="Kuning" selected>Kuning (Menghambat - SLA 2x24 Jam)</option>
+                    <option value="Merah">Merah (Kritis / Darurat - SLA 1x24 Jam)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">2. Kebutuhan Mendesak yang Diperlukan</label>
+                <textarea id="f-kebutuhan" rows="2" placeholder="Contoh: Kunjungan fisioterapis, perbaikan alat, surat dispensasi..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-700 mb-1">3. Rekomendasi / Tindak Lanjut Tim Monev KONI / Binpres</label>
+                <textarea id="f-rekomendasi" rows="2" placeholder="Saran tindak lanjut langsung dari petugas Monev..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+              </div>
+              <div class="pt-2 border-t border-slate-100">
+                <label class="block font-semibold text-slate-700 mb-1">4. Foto Bukti Lapangan (Opsional — Kompresi Otomatis)</label>
+                <div class="flex flex-wrap items-center gap-3">
+                  <input id="f-photo-input" type="file" accept="image/*" capture="environment" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-700" />
+                  <button type="button" id="f-photo-clear" class="hidden text-rose-600 font-semibold hover:underline">Hapus Foto</button>
+                </div>
+                <div id="f-photo-preview-wrap" class="hidden mt-2">
+                  <img id="f-photo-preview" src="" alt="Preview Foto Bukti" class="h-28 rounded-xl border border-slate-300 object-cover" />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- BAGIAN VI: PENGESAHAN ON-THE-SPOT (2 SIGNATURE PADS) -->
+          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">VI. PENGESAHAN ON-THE-SPOT (TANDA TANGAN DIGITAL DI LOKASI)</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-semibold text-slate-700">Mengetahui, Pelatih Kepala / Pengurus Cabor</span>
+                  <button type="button" id="clear-sig-1" class="text-rose-600 hover:underline font-semibold">Hapus TTD</button>
+                </div>
+                <canvas id="sig-pad-1" width="380" height="130" class="sig-canvas w-full h-32 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50"></canvas>
+              </div>
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <span class="font-semibold text-slate-700">Petugas Tim Monev (${selectedCabor.officer})</span>
+                  <button type="button" id="clear-sig-2" class="text-rose-600 hover:underline font-semibold">Hapus TTD</button>
+                </div>
+                <canvas id="sig-pad-2" width="380" height="130" class="sig-canvas w-full h-32 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50"></canvas>
+              </div>
+            </div>
+          </section>
+
+          <!-- Submit Actions -->
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+            <div class="text-xs text-slate-600">
+              Status koneksi saat ini: <strong class="${appState.isOffline ? "text-amber-600" : "text-emerald-600"}">${appState.isOffline ? "OFFLINE (Laporan akan masuk antrean lokal)" : "ONLINE (Langsung masuk Dashboard KONI & Bapel)"}</strong>
+            </div>
+            <button type="submit" class="px-6 py-2.5 rounded-xl ${appState.isOffline ? "bg-amber-500 hover:bg-amber-400 text-slate-950" : "bg-emerald-600 hover:bg-emerald-500 text-white"} font-bold text-sm shadow-sm transition inline-flex items-center gap-2">
+              <i data-lucide="${appState.isOffline ? "hard-drive-download" : "send"}" class="w-4 h-4"></i>
+              <span>${appState.isOffline ? "Simpan ke Antrean Offline" : "Sahkan & Kirim Laporan Monev"}</span>
+            </button>
+          </div>
+        </form>
+      `;
+
+      // Bind cabor switcher inside form
+      document.getElementById("f-cabor").addEventListener("change", e => {
+        appState.selectedCaborId = e.target.value;
+        renderEMonevForm();
+      });
+
+      // Live score calculation
+      function updateLiveScore() {
+        const aVals = [0, 1, 2, 3, 4].map(i => {
+          const checked = document.querySelector(`input[name="admin-${i}"]:checked`);
+          return checked ? Number(checked.value) : 0;
+        });
+        const oVals = [0, 1, 2, 3, 4, 5, 6].map(i => {
+          const checked = document.querySelector(`input[name="obs-${i}"]:checked`);
+          return checked ? Number(checked.value) : 1;
+        });
+        const res = computeComposite(aVals, oVals);
+        document.getElementById("live-score-admin").textContent = res.adminPct + "%";
+        document.getElementById("live-score-obs").textContent = res.obsPct + "%";
+        const totEl = document.getElementById("live-score-total");
+        totEl.textContent = res.total + "%";
+        totEl.className = "text-2xl font-extrabold " + (res.total >= 80 ? "text-emerald-400" : res.total >= 60 ? "text-amber-400" : "text-rose-400");
+      }
+
+      document.querySelectorAll(".admin-radio, .obs-radio").forEach(r => r.addEventListener("change", updateLiveScore));
+      updateLiveScore();
+
+      // Setup Photo Compression
+      let compressedPhotoData = "";
+      const photoInput = document.getElementById("f-photo-input");
+      const photoClear = document.getElementById("f-photo-clear");
+      const photoWrap = document.getElementById("f-photo-preview-wrap");
+      const photoImg = document.getElementById("f-photo-preview");
+
+      photoInput.addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            const maxW = 800;
+            const scale = img.width > maxW ? (maxW / img.width) : 1;
+            const cvs = document.createElement("canvas");
+            cvs.width = Math.round(img.width * scale);
+            cvs.height = Math.round(img.height * scale);
+            cvs.getContext("2d").drawImage(img, 0, 0, cvs.width, cvs.height);
+            compressedPhotoData = cvs.toDataURL("image/jpeg", 0.65);
+            photoImg.src = compressedPhotoData;
+            photoWrap.classList.remove("hidden");
+            photoClear.classList.remove("hidden");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+      photoClear.addEventListener("click", () => {
+        compressedPhotoData = "";
+        photoInput.value = "";
+        photoImg.src = "";
+        photoWrap.classList.add("hidden");
+        photoClear.classList.add("hidden");
+      });
+
+      // Setup Signature Pads
+      const pad1 = setupSignaturePad("sig-pad-1", "clear-sig-1");
+      const pad2 = setupSignaturePad("sig-pad-2", "clear-sig-2");
+
+      // Submit handler
+      document.getElementById("emonev-form").addEventListener("submit", e => {
+        e.preventDefault();
+        if (!pad1.hasDrawn() || !pad2.hasDrawn()) {
+          showToast("Harap lengkapi tanda tangan digital Pelatih Cabor dan Petugas Monev pada Bagian VI.", "warning");
+          return;
+        }
+
+        const adminItems = [0, 1, 2, 3, 4].map(i => Number(document.querySelector(`input[name="admin-${i}"]:checked`).value));
+        const adminNotes = [0, 1, 2, 3, 4].map(i => document.getElementById(`admin-note-${i}`).value.trim());
+        const obsScores = [0, 1, 2, 3, 4, 5, 6].map(i => Number(document.querySelector(`input[name="obs-${i}"]:checked`).value));
+        const kendala = document.getElementById("f-kendala").value.trim();
+        const urgensi = document.getElementById("f-urgensi").value;
+
+        const newReport = {
+          id: "MNV-2026-" + String(appState.reports.length + appState.offlineQueue.length + 1).padStart(3, "0"),
+          caborId: selectedCabor.id,
+          date: document.getElementById("f-date").value,
+          officer: selectedCabor.officer,
+          hadir: Number(document.getElementById("f-hadir").value || 0),
+          totalAtlet: Number(document.getElementById("f-putra").value) + Number(document.getElementById("f-putri").value),
+          adminItems, adminNotes, obsScores,
+          obsNotes: document.getElementById("f-obs-note").value.trim() || "Pelaksanaan latihan terpantau baik.",
+          periodisasi: document.getElementById("f-periodisasi").value,
+          tryOutEvent: document.getElementById("f-tryout-event").value.trim() || "-",
+          tryOutResult: document.getElementById("f-tryout-result").value.trim() || "-",
+          targetEmas: Number(document.getElementById("f-emas").value || 0),
+          targetPerak: Number(document.getElementById("f-perak").value || 0),
+          targetPerunggu: Number(document.getElementById("f-perunggu").value || 0),
+          progresManual: Number(document.getElementById("f-progres-manual").value || 0),
+          kendala: kendala || "Tidak ada kendala.",
+          kebutuhan: document.getElementById("f-kebutuhan").value.trim() || "-",
+          rekomendasi: document.getElementById("f-rekomendasi").value.trim() || "-",
+          urgensi,
+          synced: !appState.isOffline,
+          sigPelatih: true, sigMonev: true,
+          sig1Data: pad1.toDataURL(),
+          sig2Data: pad2.toDataURL(),
+          photoData: compressedPhotoData
+        };
+
+        if (appState.isOffline) {
+          appState.offlineQueue.push({ report: newReport, caborName: selectedCabor.name });
+          saveState();
+          showToast(`Laporan ${selectedCabor.name} disimpan ke Antrean Offline (${appState.offlineQueue.length} antrean).`, "warning");
+          renderHeaderControls();
+          renderEMonevForm();
+        } else {
+          commitReportToSystem(newReport, selectedCabor.name);
+          saveState();
+          showToast(`Laporan E-Monev ${selectedCabor.name} berhasil disahkan & masuk Dashboard!`, "success");
+          appState.activeTab = "directory";
+          renderAll();
+        }
+      });
+    }
+
+    async function commitReportToSystem(report, caborName) {
+      report.synced = true;
+      appState.reports.push(report);
+      if (appState.gasUrl && !appState.isOffline) {
+        await postToGas("submitMonev", {
+          report_id: report.id,
+          cabor_id: report.caborId,
+          nama_cabor: caborName,
+          tanggal_monev: report.date,
+          petugas_monev: report.officer,
+          hadir_atlet: report.hadir,
+          total_atlet: report.totalAtlet,
+          admin_items: report.adminItems,
+          obs_scores: report.obsScores,
+          periodisasi: report.periodisasi,
+          tryout_event: report.tryOutEvent,
+          tryout_hasil: report.tryOutResult,
+          target_emas: report.targetEmas,
+          target_perak: report.targetPerak,
+          target_perunggu: report.targetPerunggu,
+          progres_manual_pct: report.progresManual,
+          kendala: report.kendala,
+          kebutuhan: report.kebutuhan,
+          rekomendasi: report.rekomendasi,
+          urgensi: report.urgensi,
+          sig1_base64: report.sig1Data || "",
+          sig2_base64: report.sig2Data || "",
+          photo_base64: report.photoData || ""
+        });
+      }
+      if (report.kendala && report.kendala !== "Tidak ada kendala.") {
+        appState.tickets.unshift({
+          id: "TKT-" + String(appState.tickets.length + 1).padStart(3, "0"),
+          caborId: report.caborId,
+          caborName: caborName,
+          officer: report.officer,
+          kategori: "Temuan Monev (Bag. V)",
+          urgensi: report.urgensi,
+          status: "Menunggu",
+          bidang: report.urgensi === "Merah" ? "Medis / Sarpras" : "Binpres / Sarpras",
+          judul: report.kendala.slice(0, 70),
+          deskripsi: `${report.kendala} | Kebutuhan: ${report.kebutuhan}`,
+          tanggal: report.date,
+          arahanKoni: "",
+          catatanTindakLanjut: ""
+        });
+      }
+    }
+
+    function setupSignaturePad(canvasId, clearBtnId) {
+      const canvas = document.getElementById(canvasId);
+      const ctx = canvas.getContext("2d");
+      let drawing = false;
+      let drawn = false;
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = "#0f172a";
+
+      function getPos(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      }
+      function start(e) { drawing = true; drawn = true; const p = getPos(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }
+      function move(e) { if (!drawing) return; e.preventDefault(); const p = getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }
+      function end() { drawing = false; }
+
+      canvas.addEventListener("mousedown", start);
+      canvas.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", end);
+      canvas.addEventListener("touchstart", start, { passive: true });
+      canvas.addEventListener("touchmove", move, { passive: false });
+      canvas.addEventListener("touchend", end);
+
+      document.getElementById(clearBtnId).addEventListener("click", () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        drawn = false;
+      });
+
+      return { hasDrawn: () => drawn, toDataURL: () => canvas.toDataURL() };
+    }
+
+    // =========================================================================
+    // 8. TAB 4: TIKET KENDALA & SLA
+    // =========================================================================
+    function renderTickets() {
+      const canExecute = ["ketua_bapel", "bidang_bapel", "admin"].includes(appState.role);
+      const canGuide = ["ketua_koni", "ketua_bapel"].includes(appState.role);
+
+      const filtered = appState.tickets.filter(t =>
+        appState.filterTicketUrgency === "Semua" || t.urgensi === appState.filterTicketUrgency
+      );
+
+      const main = document.getElementById("app-content");
+      main.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="font-bold text-slate-900 text-base">Manajemen Tiket Kendala & SLA Bapel</h2>
+              <p class="text-xs text-slate-500">
+                ${canExecute ? "Anda dapat memproses, mengubah status, dan mencatat solusi tiket." : canGuide ? "Mode Ketua KONI: Anda dapat memberikan arahan strategis pada tiket kendala." : "Pantau status penyelesaian kendala cabor."}
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="tkt-filter" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+                ${["Semua", "Merah", "Kuning", "Hijau"].map(u => `<option value="${u}" ${u === appState.filterTicketUrgency ? "selected" : ""}>Urgensi: ${u}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            ${filtered.map(t => `
+              <div class="bg-white rounded-2xl p-4 border ${t.urgensi === "Merah" ? "border-rose-200" : t.urgensi === "Kuning" ? "border-amber-200" : "border-slate-200"} shadow-sm space-y-3">
+                <div class="flex flex-wrap items-start justify-between gap-2">
+                  <div class="space-y-1">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <span class="text-[11px] font-mono font-bold text-slate-500">${t.id}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.urgensi === "Merah" ? "bg-rose-600 text-white" : t.urgensi === "Kuning" ? "bg-amber-500 text-slate-950" : "bg-emerald-100 text-emerald-800"}">${t.urgensi}</span>
+                      <span class="font-bold text-sm text-slate-900">${t.caborName}</span>
+                      <span class="text-xs text-slate-500">&bull; PIC Monev: ${t.officer} &bull; ${t.tanggal}</span>
+                    </div>
+                    <h4 class="font-semibold text-slate-800 text-sm">${t.judul}</h4>
+                    <p class="text-xs text-slate-600">${t.deskripsi}</p>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${t.status === "Selesai" ? "bg-emerald-100 text-emerald-800" : t.status === "Diproses" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-700"}">${t.status}</span>
+                  </div>
+                </div>
+
+                ${t.arahanKoni ? `
+                  <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
+                    <strong>Arahan Pimpinan:</strong> ${t.arahanKoni}
+                  </div>
+                ` : ""}
+                ${t.catatanTindakLanjut ? `
+                  <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                    <strong>Tindak Lanjut Bapel (${t.bidang}):</strong> ${t.catatanTindakLanjut}
+                  </div>
+                ` : ""}
+
+                ${(canExecute || canGuide) ? `
+                  <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                    ${canGuide ? `
+                      <input type="text" data-arahan="${t.id}" value="${t.arahanKoni}" placeholder="Tulis arahan Ketua KONI/Bapel..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                      <button type="button" data-save-arahan="${t.id}" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-500">Simpan Arahan</button>
+                    ` : ""}
+                    ${canExecute ? `
+                      <select data-tkt-status="${t.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50">
+                        <option value="Menunggu" ${t.status === "Menunggu" ? "selected" : ""}>Menunggu</option>
+                        <option value="Diproses" ${t.status === "Diproses" ? "selected" : ""}>Diproses</option>
+                        <option value="Selesai" ${t.status === "Selesai" ? "selected" : ""}>Selesai</option>
+                      </select>
+                      <input type="text" data-solusi="${t.id}" value="${t.catatanTindakLanjut}" placeholder="Catatan penyelesaian bidang..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
+                      <button type="button" data-save-tkt="${t.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500">Update Tiket</button>
+                    ` : ""}
+                  </div>
+                ` : ""}
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+
+      document.getElementById("tkt-filter").addEventListener("change", e => {
+        appState.filterTicketUrgency = e.target.value;
+        renderTickets();
+      });
+
+      main.querySelectorAll("[data-save-arahan]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.saveArahan;
+          const val = main.querySelector(`[data-arahan="${id}"]`).value.trim();
+          const t = appState.tickets.find(x => x.id === id);
+          if (t) {
+            t.arahanKoni = val;
+            saveState();
+            postToGas("updateTicket", { ticket_id: t.id, arahan_koni: val });
+            showToast(`Arahan untuk ${t.id} (${t.caborName}) disimpan.`, "success");
+            renderTickets();
+          }
+        });
+      });
+
+      main.querySelectorAll("[data-save-tkt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.saveTkt;
+          const st = main.querySelector(`[data-tkt-status="${id}"]`).value;
+          const sol = main.querySelector(`[data-solusi="${id}"]`).value.trim();
+          const t = appState.tickets.find(x => x.id === id);
+          if (t) {
+            t.status = st;
+            t.catatanTindakLanjut = sol;
+            saveState();
+            postToGas("updateTicket", { ticket_id: t.id, status: st, catatan_tindak_lanjut: sol });
+            showToast(`Tiket ${t.id} diperbarui menjadi "${st}".`, "success");
+            renderAll();
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. TAB 5: PORTAL PERWAKILAN CABOR
+    // =========================================================================
+    function renderCaborPortal() {
+      const cabor = appState.cabors.find(c => c.id === appState.selectedCaborId) || appState.cabors[0];
+      const sum = getCaborSummary(cabor);
+      const caborTickets = appState.tickets.filter(t => t.caborId === cabor.id);
+
+      const main = document.getElementById("app-content");
+      main.innerHTML = `
+        <div class="max-w-4xl mx-auto space-y-6">
+          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Portal Cabor Puslatkab 2027</span>
+              <h2 class="text-xl font-bold text-slate-900 mt-0.5">${cabor.name}</h2>
+              <p class="text-xs text-slate-500">Area Venue: <strong>${cabor.venue}</strong> &bull; Petugas Monev: <strong>${cabor.officer}</strong></p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-cabor-rapor" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Lihat Rapor Monev</button>
+              <button id="btn-cabor-contact" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">Hubungi Monev</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
+              <h3 class="font-bold text-slate-900 text-sm mb-3">Kirim Laporan Kendala Harian ke Bapel</h3>
+              <form id="cabor-issue-form" class="space-y-3 text-xs">
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Judul Kendala</label>
+                  <input id="c-judul" required type="text" placeholder="Contoh: Matras latihan rusak / Atlet cedera engkel" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
+                    <select id="c-kat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option>Cedera/Medis</option>
+                      <option>Alat Latihan</option>
+                      <option>Venue/Jadwal</option>
+                      <option>Dispensasi</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block font-semibold text-slate-700 mb-1">Urgensi</label>
+                    <select id="c-urg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                      <option value="Merah">Merah (Darurat)</option>
+                      <option value="Kuning" selected>Kuning (Menghambat)</option>
+                      <option value="Hijau">Hijau (Rutin)</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block font-semibold text-slate-700 mb-1">Deskripsi & Bantuan yang Dibutuhkan</label>
+                  <textarea id="c-desc" required rows="3" placeholder="Jelaskan detail kendala di lapangan..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                </div>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">Kirim Kendala ke Bapel</button>
+              </form>
+            </div>
+
+            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
+              <h3 class="font-bold text-slate-900 text-sm">Status Skor & Tiket Kendala ${cabor.name}</h3>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <span class="text-xs text-slate-600">Skor Kesiapan Terakhir:</span>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "% (" + sum.band.label + ")" : "Belum Ada Laporan"}</span>
+              </div>
+              <div class="space-y-2 max-h-60 overflow-y-auto">
+                ${caborTickets.length ? caborTickets.map(t => `
+                  <div class="p-3 rounded-xl border border-slate-200 text-xs">
+                    <div class="flex items-center justify-between">
+                      <span class="font-bold text-slate-800">${t.judul}</span>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100">${t.status}</span>
+                    </div>
+                    <p class="text-slate-500 mt-1">${t.catatanTindakLanjut || "Menunggu tindak lanjut Bapel..."}</p>
+                  </div>
+                `).join("") : `<p class="text-xs text-slate-500 italic">Belum ada tiket kendala aktif untuk cabor ini.</p>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById("btn-cabor-rapor").addEventListener("click", () => openCaborReportModal(cabor.id));
+      document.getElementById("btn-cabor-contact").addEventListener("click", () => openContactModal(cabor.officer));
+      document.getElementById("cabor-issue-form").addEventListener("submit", e => {
+        e.preventDefault();
+        const newTkt = {
+          id: "TKT-" + String(appState.tickets.length + 1).padStart(3, "0"),
+          caborId: cabor.id,
+          caborName: cabor.name,
+          officer: cabor.officer,
+          kategori: document.getElementById("c-kat").value,
+          urgensi: document.getElementById("c-urg").value,
+          status: "Menunggu",
+          bidang: "Tim Piket Bapel",
+          judul: document.getElementById("c-judul").value.trim(),
+          deskripsi: document.getElementById("c-desc").value.trim(),
+          tanggal: new Date().toISOString().slice(0, 10),
+          arahanKoni: "",
+          catatanTindakLanjut: ""
+        };
+        appState.tickets.unshift(newTkt);
+        saveState();
+        postToGas("createTicket", {
+          cabor_id: newTkt.caborId,
+          nama_cabor: newTkt.caborName,
+          petugas_monev: newTkt.officer,
+          kategori: newTkt.kategori,
+          urgensi: newTkt.urgensi,
+          judul: newTkt.judul,
+          deskripsi: newTkt.deskripsi
+        });
+        showToast(`Kendala harian ${cabor.name} terkirim ke Bapel!`, "success");
+        renderCaborPortal();
+      });
+    }
+
+    // =========================================================================
+    // 10. TAB 6: MASTER DATA (SUPER ADMIN)
+    // =========================================================================
+    function renderMasterData() {
+      const missingVenueCabors = appState.cabors.filter(c => c.venue === "Belum Diisi");
+      const main = document.getElementById("app-content");
+      main.innerHTML = `
+        <div class="space-y-6">
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-amber-900 text-sm">Kelengkapan Data Venue Kelompok 19 & 20</h3>
+              <p class="text-xs text-amber-800 mt-0.5">Terdapat ${missingVenueCabors.length} cabor (OWS, Sky Air, OWF, Rugby, Balap Sepeda) yang area venue-nya kosong di berkas lampiran. Lengkapi langsung di bawah ini.</p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 class="font-bold text-slate-900 text-sm">Editor Master Data 77 Cabor</h2>
+              <button id="btn-reset-demo" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Reset Data Demo</button>
+            </div>
+            <div class="overflow-x-auto max-h-[520px]">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600">
+                  <tr>
+                    <th class="py-2.5 px-4">ID</th>
+                    <th class="py-2.5 px-4">Cabor</th>
+                    <th class="py-2.5 px-4">Petugas Monev</th>
+                    <th class="py-2.5 px-4">Area Venue (Editable)</th>
+                    <th class="py-2.5 px-4 text-right">Simpan</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${appState.cabors.map(c => `
+                    <tr class="${c.venue === "Belum Diisi" ? "bg-amber-50/40" : ""}">
+                      <td class="py-2 px-4 font-mono text-slate-500">${c.id}</td>
+                      <td class="py-2 px-4 font-bold text-slate-800">${c.name}</td>
+                      <td class="py-2 px-4 text-slate-600">${c.officer}</td>
+                      <td class="py-2 px-4">
+                        <input type="text" data-venue-input="${c.id}" value="${c.venue}" class="px-2.5 py-1 rounded-lg border border-slate-300 w-full max-w-xs text-xs ${c.venue === "Belum Diisi" ? "border-amber-400 bg-white" : ""}" />
+                      </td>
+                      <td class="py-2 px-4 text-right">
+                        <button type="button" data-save-venue="${c.id}" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-emerald-600 transition">Simpan</button>
+                      </td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      main.querySelectorAll("[data-save-venue]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cid = btn.dataset.saveVenue;
+          const val = main.querySelector(`[data-venue-input="${cid}"]`).value.trim();
+          const c = appState.cabors.find(x => x.id === cid);
+          if (c && val) {
+            c.venue = val;
+            saveState();
+            postToGas("updateVenue", { cabor_id: c.id, area_venue: val });
+            showToast(`Area venue ${c.name} diperbarui menjadi "${val}".`, "success");
+            renderMasterData();
+          }
+        });
+      });
+
+      document.getElementById("btn-reset-demo").addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        appState.reports = [...INITIAL_REPORTS];
+        appState.tickets = [...INITIAL_TICKETS];
+        appState.offlineQueue = [];
+        appState.cabors = JSON.parse(JSON.stringify(caborMaster));
+        showToast("Data demo berhasil dikembalikan ke kondisi awal.", "info");
+        renderAll();
+      });
+    }
+
+    // =========================================================================
+    // 11. MODALS: RAPOR PDF RESMI & KONTAK PIC MONEV
+    // =========================================================================
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-body").innerHTML = bodyHtml;
+      document.getElementById("modal-footer").innerHTML = footerHtml || "";
+      const ov = document.getElementById("modal-overlay");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const ov = document.getElementById("modal-overlay");
+      ov.classList.add("hidden");
+      ov.classList.remove("flex");
+    }
+
+    function openContactModal(officerName) {
+      const grp = MONEV_GROUPS.find(g => g.officer === officerName) || { officer: officerName, phone: "0812-3001-0100", venue: "-", cabors: [] };
+      const body = `
+        <div class="space-y-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-lg">${grp.officer.slice(0, 2).toUpperCase()}</div>
+            <div>
+              <h4 class="font-bold text-slate-900 text-base">${grp.officer}</h4>
+              <p class="text-xs text-slate-500">Petugas Tim Monev Bapel Porprov Sidoarjo 2027</p>
+              <p class="text-xs font-semibold text-emerald-700 mt-1">Telp/WA: ${grp.phone}</p>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-bold text-slate-700 mb-1.5">Cabor yang Dimonitor (${grp.venue || "Area belum diisi"}):</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${grp.cabors.map(c => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-medium">${c}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+      `;
+      const footer = `
+        <button type="button" id="m-copy-wa" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500">Salin Nomor WhatsApp</button>
+        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>
+      `;
+      openModal("Kontak Petugas Monev (PIC)", body, footer);
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+      document.getElementById("m-copy-wa").addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(grp.phone).catch(() => {});
+        } else {
+          const ta = document.createElement("textarea");
+          ta.value = grp.phone;
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); } catch (e) {}
+          ta.remove();
+        }
+        showToast(`Nomor ${grp.officer} (${grp.phone}) disalin.`, "success");
+      });
+    }
+
+    function openCaborReportModal(caborId, reportIndex = null) {
+      const cabor = appState.cabors.find(c => c.id === caborId);
+      const history = getReportsForCabor(caborId);
+      if (!history.length) {
+        openModal(
+          `Rapor Monev — ${cabor.name}`,
+          `<div class="text-center py-8 space-y-2">
+            <p class="font-bold text-slate-800">Belum ada laporan E-Monev untuk ${cabor.name}.</p>
+            <p class="text-xs text-slate-500">Petugas penanggung jawab: <strong>${cabor.officer}</strong> (${cabor.venue})</p>
+          </div>`,
+          `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`
+        );
+        document.getElementById("m-close-btn").addEventListener("click", closeModal);
+        return;
+      }
+
+      const activeIdx = (reportIndex !== null && history[reportIndex]) ? reportIndex : history.length - 1;
+      const r = history[activeIdx];
+      const scores = computeComposite(r.adminItems, r.obsScores);
+      const band = getStatusBand(scores.total);
+
+      const body = `
+        <div class="space-y-4 text-xs">
+          <!-- Grafik Tren Multi-Kunjungan -->
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <div class="font-bold text-slate-900">Tren Skor Kesiapan (${history.length} Kunjungan)</div>
+                <div class="text-[11px] text-slate-500">Memantau kenaikan atau penurunan performa cabor antar-kunjungan</div>
+              </div>
+              ${history.length > 1 ? `
+                <select id="m-visit-select" class="px-2.5 py-1 rounded-lg border border-slate-300 bg-white font-semibold text-xs">
+                  ${history.map((item, i) => `<option value="${i}" ${i === activeIdx ? "selected" : ""}>Kunjungan ${i + 1}: ${item.date}</option>`).join("")}
+                </select>
+              ` : ""}
+            </div>
+            <div class="relative h-40">
+              <canvas id="modal-trend-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Printable Official Form -->
+          <div id="printable-rapor" class="border border-slate-300 rounded-xl p-5 bg-white space-y-4">
+            <div class="text-center border-b-2 border-slate-800 pb-3">
+              <div class="text-[11px] font-bold text-blue-900 uppercase tracking-wider">Bidang Pembinaan Prestasi (Binpres) &bull; Tim Monitoring & Evaluasi</div>
+              <div class="text-base font-extrabold text-slate-900 mt-0.5">FORMULIR MONITORING DAN EVALUASI (MONEV) PUSLATKAB</div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+              <div><span class="text-slate-500">Cabang Olahraga:</span> <strong>${cabor.name}</strong></div>
+              <div><span class="text-slate-500">Tanggal Monev:</span> <strong>${r.date}</strong></div>
+              <div><span class="text-slate-500">Petugas Monev:</span> <strong>${r.officer}</strong></div>
+              <div><span class="text-slate-500">Area Venue:</span> <strong>${cabor.venue}</strong></div>
+              <div><span class="text-slate-500">Kehadiran Atlet:</span> <strong>${r.hadir} / ${r.totalAtlet} Orang</strong></div>
+              <div><span class="text-slate-500">Skor Gabungan:</span> <strong class="text-emerald-700">${scores.total}% (${band.label})</strong></div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div class="p-3 rounded-lg border border-slate-200">
+                <div class="font-bold text-slate-800 mb-1.5">II. Administrasi Latihan (${scores.adminPct}%)</div>
+                <ul class="space-y-1 text-slate-600 list-disc pl-4">
+                  <li>Program Latihan: <strong>${r.adminItems[0] === 2 ? "Ada & Lengkap" : r.adminItems[0] === 1 ? "Belum Lengkap" : "Tidak Ada"}</strong></li>
+                  <li>Buku Presensi: <strong>${r.adminItems[1] === 2 ? "Terisi Rutin" : r.adminItems[1] === 1 ? "Sebagian" : "Tidak Ada"}</strong></li>
+                  <li>Logbook Pelatih: <strong>${r.adminItems[2] === 2 ? "Ada & Rutin" : r.adminItems[2] === 1 ? "Tidak Rutin" : "Tidak Ada"}</strong></li>
+                  <li>Data Tes Parameter: <strong>${r.adminItems[3] === 2 ? "Terbaru" : r.adminItems[3] === 1 ? "Data Lama" : "Tidak Ada"}</strong></li>
+                  <li>Rekam Medis: <strong>${r.adminItems[4] === 2 ? "Ada" : "Tidak Ada"}</strong></li>
+                </ul>
+              </div>
+              <div class="p-3 rounded-lg border border-slate-200">
+                <div class="font-bold text-slate-800 mb-1.5">III & IV. Observasi (${scores.obsPct}%) & Target</div>
+                <p class="text-slate-600">Skor 7 Indikator: <strong>${r.obsScores.join(", ")}</strong></p>
+                <p class="text-slate-600 mt-1">Periodisasi: <strong>${r.periodisasi}</strong></p>
+                <p class="text-slate-600 mt-1">Try-Out: <strong>${r.tryOutEvent} (${r.tryOutResult})</strong></p>
+                <p class="text-slate-600 mt-1">Target Porprov: <strong>${r.targetEmas} Emas, ${r.targetPerak} Perak, ${r.targetPerunggu} Perunggu</strong></p>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-lg border border-slate-200 space-y-1.5">
+              <div class="font-bold text-slate-800">V. Kendala, Kebutuhan Mendesak & Rekomendasi</div>
+              <p><strong>Kendala:</strong> ${r.kendala}</p>
+              <p><strong>Kebutuhan Mendesak:</strong> ${r.kebutuhan}</p>
+              <p><strong>Rekomendasi Monev:</strong> ${r.rekomendasi}</p>
+              ${r.photoData ? `<div class="pt-2"><span class="font-bold block mb-1">Foto Bukti Lapangan:</span><img src="${r.photoData}" alt="Foto Bukti" class="max-h-40 rounded-lg border border-slate-200" /></div>` : ""}
+            </div>
+
+            <div class="grid grid-cols-2 gap-4 pt-2 text-center">
+              <div class="p-3 border border-slate-200 rounded-lg">
+                <div class="text-slate-500">Pelatih Kepala / Pengurus Cabor</div>
+                ${r.sig1Data ? `<img src="${r.sig1Data}" alt="TTD Pelatih" class="h-14 mx-auto my-1" />` : `<div class="my-3 font-serif italic text-slate-700">[Tertandatangani Digital]</div>`}
+                <div class="font-bold text-slate-800">${cabor.pelatihKepala}</div>
+              </div>
+              <div class="p-3 border border-slate-200 rounded-lg">
+                <div class="text-slate-500">Tim Monitoring & Evaluasi</div>
+                ${r.sig2Data ? `<img src="${r.sig2Data}" alt="TTD Monev" class="h-14 mx-auto my-1" />` : `<div class="my-3 font-serif italic text-slate-700">[Tertandatangani Digital]</div>`}
+                <div class="font-bold text-slate-800">${r.officer}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const footer = `
+        <button type="button" id="m-download-btn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500">Unduh Rapor (HP/Offline)</button>
+        <button type="button" id="m-print-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Cetak / Simpan PDF</button>
+        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>
+      `;
+      openModal(`Pratinjau Laporan Resmi — ${cabor.name}`, body, footer);
+
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+      document.getElementById("m-print-btn").addEventListener("click", () => window.print());
+      document.getElementById("m-download-btn").addEventListener("click", () => {
+        const htmlDoc = `<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><title>Rapor Monev ${cabor.name} (${r.date})</title><style>body{font-family:sans-serif;padding:24px;color:#0f172a;max-width:800px;margin:auto;font-size:13px;} .box{border:1px solid #cbd5e1;padding:12px;border-radius:8px;margin-bottom:12px;} h2{text-align:center;border-bottom:2px solid #0f172a;padding-bottom:8px;}</style></head><body>${document.getElementById("printable-rapor").innerHTML}</body></html>`;
+        const blob = new Blob([htmlDoc], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `Rapor_Monev_${cabor.name.replace(/\s+/g, "_")}_${r.date}.html`;
+        a.click();
+        showToast("Berkas rapor siap cetak berhasil diunduh.", "success");
+      });
+
+      const visitSel = document.getElementById("m-visit-select");
+      if (visitSel) {
+        visitSel.addEventListener("change", e => openCaborReportModal(caborId, Number(e.target.value)));
+      }
+
+      // Render Trend Chart
+      if (chartInstances.modalTrend) chartInstances.modalTrend.destroy();
+      const tCtx = document.getElementById("modal-trend-chart");
+      if (tCtx) {
+        const labels = history.map(h => h.date);
+        const totSeries = history.map(h => computeComposite(h.adminItems, h.obsScores).total);
+        const obsSeries = history.map(h => computeComposite(h.adminItems, h.obsScores).obsPct);
+        chartInstances.modalTrend = new Chart(tCtx, {
+          type: "line",
+          data: {
+            labels,
+            datasets: [
+              { label: "Skor Gabungan (%)", data: totSeries, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", fill: true, tension: 0.3 },
+              { label: "Observasi (70%)", data: obsSeries, borderColor: "#3b82f6", borderDash: [4, 4], tension: 0.3 }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { min: 0, max: 100, ticks: { font: { size: 10 } } }, x: { ticks: { font: { size: 10 } } } },
+            plugins: { legend: { labels: { boxWidth: 10, font: { size: 10 } } } }
+          }
+        });
+      }
+    }
+
+    function openGasConfigModal() {
+      const body = `
+        <div class="space-y-4 text-xs">
+          <div class="p-3.5 rounded-xl ${appState.gasUrl ? "bg-sky-50 border-sky-200 text-sky-900" : "bg-slate-50 border-slate-200 text-slate-700"} border">
+            <div class="font-bold flex items-center justify-between">
+              <span>Status Koneksi: ${appState.gasUrl ? "Terhubung ke Google Sheets" : "Mode Demo Lokal (browser)"}</span>
+              ${appState.lastSyncTime ? `<span class="text-[11px] font-normal">Sinkron terakhir: ${appState.lastSyncTime}</span>` : ""}
+            </div>
+            <p class="mt-1 text-[11px] opacity-85">Tempel URL Web App dari Google Apps Script (<code>Code.gs</code>) agar seluruh laporan E-Monev, tanda tangan Drive, dan tiket kendala tersimpan ke Google Sheets secara nyata.</p>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">URL Web App Google Apps Script</label>
+            <input id="gas-url-input" type="url" value="${appState.gasUrl}" placeholder="https://script.google.com/macros/s/AKfycb.../exec" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:border-sky-500" />
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-gas-test" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold transition">Simpan & Tarik Data (doGet)</button>
+            ${appState.gasUrl ? `<button type="button" id="btn-gas-disconnect" class="px-4 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 font-semibold hover:bg-rose-100">Putuskan Koneksi</button>` : ""}
+          </div>
+
+          <div class="pt-3 border-t border-slate-200 space-y-2">
+            <p class="font-bold text-slate-700">Cadangan / Ekspor Data (Siap Impor Supabase/Excel)</p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btn-export-json" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-700">Unduh Semua Data (JSON)</button>
+              <button type="button" id="btn-export-csv" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-500">Unduh Rekap Cabor (CSV)</button>
+            </div>
+          </div>
+        </div>
+      `;
+      const footer = `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`;
+      openModal("Pengaturan Backend Google Sheets (Apps Script)", body, footer);
+
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+      document.getElementById("btn-gas-test").addEventListener("click", async () => {
+        const val = document.getElementById("gas-url-input").value.trim();
+        if (!val.startsWith("https://script.google.com/")) {
+          showToast("Masukkan URL Web App Apps Script yang valid (https://script.google.com/...).", "warning");
+          return;
+        }
+        appState.gasUrl = val;
+        saveState();
+        showToast("Menghubungi Google Apps Script...", "info");
+        try {
+          await fetchFromGasGet();
+          showToast("Berhasil terhubung & menarik data terbaru dari Google Sheets!", "success");
+          closeModal();
+          renderAll();
+        } catch (err) {
+          showToast("URL tersimpan, namun gagal menarik data: " + err.message, "error");
+          renderHeaderControls();
+        }
+      });
+
+      const discBtn = document.getElementById("btn-gas-disconnect");
+      if (discBtn) {
+        discBtn.addEventListener("click", () => {
+          appState.gasUrl = "";
+          saveState();
+          showToast("Koneksi Google Sheets diputuskan. Kembali ke Mode Demo Lokal.", "info");
+          closeModal();
+          renderAll();
+        });
+      }
+
+      document.getElementById("btn-export-json").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify({ cabors: appState.cabors, reports: appState.reports, tickets: appState.tickets }, null, 2)], { type: "application/json" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sip_porprov_sidoarjo_backup.json";
+        a.click();
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", () => {
+        const rows = [["cabor_id", "nama_cabor", "area_venue", "petugas_monev", "skor_gabungan_pct", "status", "target_emas", "target_perak", "target_perunggu"]];
+        appState.cabors.forEach(c => {
+          const sum = getCaborSummary(c);
+          rows.push([
+            c.id, `"${c.name}"`, `"${c.venue}"`, `"${c.officer}"`,
+            sum.scores ? sum.scores.total : "", sum.band.label,
+            sum.report ? sum.report.targetEmas : 0,
+            sum.report ? sum.report.targetPerak : 0,
+            sum.report ? sum.report.targetPerunggu : 0
+          ]);
+        });
+        const csv = rows.map(r => r.join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "rekap_cabor_porprov_sidoarjo.csv";
+        a.click();
+      });
+    }
+
+    // =========================================================================
+    // 11B. KPI DETAIL MODALS (Klik/Tap Dashboard)
+    // =========================================================================
+    function openKpiMonitoredModal() {
+      const done = [];
+      const pending = [];
+      appState.cabors.forEach(c => {
+        const sum = getCaborSummary(c);
+        if (sum.report) done.push({ cabor: c, sum });
+        else pending.push(c);
+      });
+
+      const body = `
+        <div class="space-y-4 text-xs">
+          <div class="flex gap-2 border-b border-slate-200 pb-2">
+            <button type="button" id="tab-kpi-done" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Sudah Di-Monev (${done.length})</button>
+            <button type="button" id="tab-kpi-pending" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">Belum Di-Monev (${pending.length})</button>
+          </div>
+          <div id="kpi-done-list" class="max-h-96 overflow-y-auto divide-y divide-slate-100">
+            ${done.map(x => `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-900">${x.cabor.name}</div>
+                  <div class="text-[11px] text-slate-500">Venue: ${x.cabor.venue} &bull; PIC: ${x.cabor.officer} &bull; ${x.sum.report.date}</div>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${x.sum.band.badge}">${x.sum.scores.total}% (${x.sum.band.label})</span>
+                  <button type="button" data-open-rapor="${x.cabor.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-700">Rapor</button>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+          <div id="kpi-pending-list" class="hidden max-h-96 overflow-y-auto divide-y divide-slate-100">
+            ${pending.map(c => `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <div class="font-bold text-slate-800">${c.name}</div>
+                  <div class="text-[11px] text-slate-500">Venue: ${c.venue} &bull; PIC Monev: <strong>${c.officer}</strong></div>
+                </div>
+                <button type="button" data-open-pic="${c.officer}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100">Hubungi PIC</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      openModal(`Detail Cabor Terpantau (${done.length} Sudah / ${pending.length} Belum)`, body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+      const tDone = document.getElementById("tab-kpi-done");
+      const tPend = document.getElementById("tab-kpi-pending");
+      const lDone = document.getElementById("kpi-done-list");
+      const lPend = document.getElementById("kpi-pending-list");
+      tDone.addEventListener("click", () => {
+        tDone.className = "px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold";
+        tPend.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold";
+        lDone.classList.remove("hidden"); lPend.classList.add("hidden");
+      });
+      tPend.addEventListener("click", () => {
+        tPend.className = "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold";
+        tDone.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold";
+        lPend.classList.remove("hidden"); lDone.classList.add("hidden");
+      });
+      document.getElementById("modal-body").querySelectorAll("[data-open-rapor]").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.openRapor)));
+      document.getElementById("modal-body").querySelectorAll("[data-open-pic]").forEach(b => b.addEventListener("click", () => openContactModal(b.dataset.openPic)));
+    }
+
+    function openKpiScoreModal() {
+      const monitored = appState.cabors
+        .map(c => ({ cabor: c, sum: getCaborSummary(c) }))
+        .filter(x => x.sum.scores !== null)
+        .sort((a, b) => b.sum.scores.total - a.sum.scores.total);
+
+      const body = `
+        <div class="space-y-3 text-xs">
+          <p class="text-slate-600">Rincian Skor Gabungan Otomatis: <strong>30% Administrasi (Bag. II) + 70% Observasi Lapangan (Bag. III)</strong>.</p>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="py-2 px-3">Cabang Olahraga</th>
+                  <th class="py-2 px-3">Admin (30%)</th>
+                  <th class="py-2 px-3">Observasi (70%)</th>
+                  <th class="py-2 px-3">Skor Akhir</th>
+                  <th class="py-2 px-3 text-right">Rapor</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${monitored.map(x => `
+                  <tr>
+                    <td class="py-2 px-3 font-bold text-slate-900">${x.cabor.name} <span class="block text-[10px] font-normal text-slate-500">PIC: ${x.cabor.officer}</span></td>
+                    <td class="py-2 px-3">${x.sum.scores.adminPct}%</td>
+                    <td class="py-2 px-3">${x.sum.scores.obsPct}%</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${x.sum.band.badge}">${x.sum.scores.total}% (${x.sum.band.label})</span></td>
+                    <td class="py-2 px-3 text-right"><button type="button" data-open-rapor="${x.cabor.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Lihat</button></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      openModal("Rincian Skor Kesiapan Cabor", body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+      document.getElementById("modal-body").querySelectorAll("[data-open-rapor]").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.openRapor)));
+    }
+
+    function openKpiPointsModal() {
+      const list = appState.cabors
+        .map(c => ({ cabor: c, sum: getCaborSummary(c) }))
+        .filter(x => x.sum.report !== null)
+        .sort((a, b) => b.sum.pointsEst - a.sum.pointsEst);
+
+      const totalPoin = list.reduce((acc, x) => acc + x.sum.pointsEst, 0);
+      const body = `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+            <span>Estimasi Bobot Poin: <strong>Emas = 4 &bull; Perak = 2 &bull; Perunggu = 1</strong></span>
+            <span class="font-extrabold text-amber-900 text-sm">${totalPoin} / 1.000 Poin</span>
+          </div>
+          <div class="overflow-x-auto max-h-96">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+                <tr>
+                  <th class="py-2 px-3">Cabang Olahraga</th>
+                  <th class="py-2 px-3">Emas</th>
+                  <th class="py-2 px-3">Perak</th>
+                  <th class="py-2 px-3">Perunggu</th>
+                  <th class="py-2 px-3 text-right">Proyeksi Poin</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${list.map(x => `
+                  <tr>
+                    <td class="py-2 px-3 font-bold text-slate-900">${x.cabor.name}</td>
+                    <td class="py-2 px-3 font-semibold text-amber-600">${x.sum.report.targetEmas}</td>
+                    <td class="py-2 px-3 font-semibold text-slate-600">${x.sum.report.targetPerak}</td>
+                    <td class="py-2 px-3 font-semibold text-orange-700">${x.sum.report.targetPerunggu}</td>
+                    <td class="py-2 px-3 text-right font-extrabold text-slate-900">${x.sum.pointsEst} Poin</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+      openModal("Rincian Proyeksi Perolehan Poin per Cabor", body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+    }
+
+    function openKpiTicketsModal() {
+      const openList = appState.tickets.filter(t => t.status !== "Selesai");
+      const body = `
+        <div class="space-y-3 text-xs">
+          ${openList.length ? openList.map(t => `
+            <div class="p-3 rounded-xl border ${t.urgensi === "Merah" ? "border-rose-200 bg-rose-50/50" : "border-amber-200 bg-amber-50/40"}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.urgensi === "Merah" ? "bg-rose-600 text-white" : t.urgensi === "Kuning" ? "bg-amber-500 text-slate-950" : "bg-emerald-100 text-emerald-800"}">${t.urgensi}</span>
+                  <span class="font-bold text-slate-900">${t.caborName}</span>
+                  <span class="text-slate-500">&bull; ${t.officer}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold">${t.status}</span>
+              </div>
+              <p class="font-semibold text-slate-800 mt-1">${t.judul}</p>
+              <p class="text-slate-600 mt-0.5">${t.deskripsi}</p>
+            </div>
+          `).join("") : `<p class="text-slate-500 italic">Semua tiket kendala sudah selesai ditangani.</p>`}
+        </div>
+      `;
+      const footer = `
+        <button type="button" id="m-go-tickets" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500">Buka Halaman Tiket & SLA</button>
+        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>
+      `;
+      openModal(`Daftar Kendala Aktif (${openList.length} Tiket)`, body, footer);
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+      document.getElementById("m-go-tickets").addEventListener("click", () => {
+        closeModal();
+        appState.activeTab = "tickets";
+        renderAll();
+      });
+    }
+
+    function openOfficerDetailModal(officerName) {
+      const grp = MONEV_GROUPS.find(g => g.officer === officerName);
+      const grpCabors = appState.cabors.filter(c => c.officer === officerName);
+      const body = `
+        <div class="space-y-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-slate-900 text-sm">${officerName}</div>
+              <div class="text-slate-500">Area Venue: ${grp ? (grp.venue || "Belum diisi") : "-"} &bull; Telp: ${grp ? grp.phone : "-"}</div>
+            </div>
+            <button type="button" id="m-call-pic" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Kontak PIC</button>
+          </div>
+          <div class="divide-y divide-slate-100">
+            ${grpCabors.map(c => {
+              const sum = getCaborSummary(c);
+              return `
+                <div class="py-2.5 flex items-center justify-between">
+                  <div>
+                    <div class="font-bold text-slate-900">${c.name}</div>
+                    <div class="text-[11px] text-slate-500">${c.putra + c.putri} Atlet &bull; ${sum.report ? "Monev: " + sum.report.date : "Belum ada laporan"}</div>
+                  </div>
+                  <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "%" : "Belum Monev"}</span>
+                    ${sum.report ? `<button type="button" data-open-rapor="${c.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Rapor</button>` : ""}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+      openModal(`Detail Cabor Binaan — ${officerName}`, body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      document.getElementById("m-close-btn").addEventListener("click", closeModal);
+      document.getElementById("m-call-pic").addEventListener("click", () => openContactModal(officerName));
+      document.getElementById("modal-body").querySelectorAll("[data-open-rapor]").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.openRapor)));
+    }
+
+    // =========================================================================
+    // 12. MASTER RENDER, LOGIN & INIT
+    // =========================================================================
+    function renderAll() {
+      const loginEl = document.getElementById("login-screen");
+      const headerEl = document.getElementById("app-header");
+      const mainEl = document.getElementById("app-content");
+
+      if (!appState.isAuthenticated) {
+        loginEl.classList.remove("hidden");
+        headerEl.classList.add("hidden");
+        mainEl.classList.add("hidden");
+        if (window.lucide) lucide.createIcons();
+        return;
+      }
+
+      loginEl.classList.add("hidden");
+      headerEl.classList.remove("hidden");
+      mainEl.classList.remove("hidden");
+
+      renderHeaderControls();
+      if (appState.activeTab === "dashboard") renderDashboard();
+      else if (appState.activeTab === "directory") renderDirectory();
+      else if (appState.activeTab === "emonev") renderEMonevForm();
+      else if (appState.activeTab === "tickets") renderTickets();
+      else if (appState.activeTab === "cabor_portal") renderCaborPortal();
+      else if (appState.activeTab === "master") renderMasterData();
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      // Populate login dropdowns for Tim Monev & Cabor
+      const loginRole = document.getElementById("login-role");
+      const loginOfficer = document.getElementById("login-officer");
+      const loginCabor = document.getElementById("login-cabor");
+      const officerWrap = document.getElementById("login-officer-wrap");
+      const caborWrap = document.getElementById("login-cabor-wrap");
+
+      loginOfficer.innerHTML = MONEV_GROUPS.map(g =>
+        `<option value="${g.officer}">${g.no}. ${g.officer} (${g.cabors.length} cabor)</option>`
+      ).join("");
+      loginCabor.innerHTML = appState.cabors.map(c =>
+        `<option value="${c.id}">${c.name} (${c.venue})</option>`
+      ).join("");
+
+      const demoPinBox = document.getElementById("demo-pin-guide");
+      if (demoPinBox && GAS_WEBAPP_URL.trim() !== "") {
+        demoPinBox.classList.add("hidden");
+      }
+
+      function syncLoginRoleFields() {
+        officerWrap.classList.toggle("hidden", loginRole.value !== "tim_monev");
+        caborWrap.classList.toggle("hidden", loginRole.value !== "cabor");
+        document.getElementById("login-error").classList.add("hidden");
+      }
+      loginRole.addEventListener("change", syncLoginRoleFields);
+
+      document.querySelectorAll(".quick-login-chip").forEach(chip => {
+        chip.addEventListener("click", () => {
+          loginRole.value = chip.dataset.quickRole;
+          document.getElementById("login-pin").value = chip.dataset.quickPin;
+          syncLoginRoleFields();
+        });
+      });
+
+      document.getElementById("login-form").addEventListener("submit", async e => {
+        e.preventDefault();
+        const r = loginRole.value;
+        const pin = document.getElementById("login-pin").value.trim();
+        let authorized = false;
+
+        if (appState.gasUrl && !appState.isOffline) {
+          const scope = r === "tim_monev" ? loginOfficer.value : "ALL";
+          const res = await postToGas("login", { role: r, pin, scope });
+          if (res && res.status === "ok") {
+            authorized = true;
+          }
+        } else {
+          const validPins = ROLE_PINS[r] || [];
+          authorized = validPins.includes(pin);
+        }
+
+        if (!authorized) {
+          document.getElementById("login-error").classList.remove("hidden");
+          return;
+        }
+        appState.role = r;
+        if (r === "tim_monev") {
+          appState.selectedOfficer = loginOfficer.value;
+          const first = appState.cabors.find(c => c.officer === appState.selectedOfficer);
+          if (first) appState.selectedCaborId = first.id;
+        } else if (r === "cabor") {
+          appState.selectedCaborId = loginCabor.value;
+        }
+        appState.activeTab = ROLE_CONFIG[r].tabs[0];
+        appState.isAuthenticated = true;
+        document.getElementById("login-pin").value = "";
+        showToast(`Selamat datang, ${ROLE_CONFIG[r].label}!`, "success");
+        renderAll();
+      });
+
+      document.getElementById("btn-logout").addEventListener("click", () => {
+        appState.isAuthenticated = false;
+        showToast("Anda telah keluar dari sesi.", "info");
+        renderAll();
+      });
+
+      document.getElementById("btn-network-toggle").addEventListener("click", () => {
+        appState.isOffline = !appState.isOffline;
+        showToast(appState.isOffline ? "Simulasi Mode Offline aktif. Laporan akan disimpan lokal." : "Koneksi kembali Online.", appState.isOffline ? "warning" : "success");
+        renderAll();
+      });
+
+      document.getElementById("btn-sync-queue").addEventListener("click", async () => {
+        if (appState.isOffline) {
+          showToast("Matikan Mode Offline terlebih dahulu untuk menyinkronkan data ke server.", "warning");
+          return;
+        }
+        const count = appState.offlineQueue.length;
+        for (const item of appState.offlineQueue) {
+          await commitReportToSystem(item.report, item.caborName);
+        }
+        appState.offlineQueue = [];
+        saveState();
+        showToast(`${count} laporan dari antrean offline berhasil disinkronkan!`, "success");
+        renderAll();
+      });
+
+      if (appState.gasUrl && !appState.isOffline) {
+        fetchFromGasGet().then(() => renderAll()).catch(() => {});
+      }
+
+      document.getElementById("modal-close").addEventListener("click", closeModal);
+      document.getElementById("modal-overlay").addEventListener("click", e => {
+        if (e.target.id === "modal-overlay") closeModal();
+      });
+
+      renderAll();
+    });
+
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+  </script>
+</body>
+</html>
