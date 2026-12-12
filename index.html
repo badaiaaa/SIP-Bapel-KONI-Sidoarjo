@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#9e1b24" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/jpeg" href="assets/logo-koni-sidoarjo.jpg" />
+  <link rel="icon" type="image/jpeg" href="assets/logo-koni-sidoarjo.jpeg?v=2" />
   <title>SIP-Porprov Sidoarjo 2027 — Sistem Informasi & E-Monev Bapel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -63,7 +63,7 @@
         <div class="pt-2">
           <div class="flex items-center gap-4">
             <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center border border-stone-200">
-              <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-full h-full object-contain" />
+              <img src="assets/logo-koni-sidoarjo.jpeg" alt="Logo KONI Kabupaten Sidoarjo" class="w-full h-full object-contain" />
             </div>
             <div>
               <span class="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-[#e8c663]">KONI Kabupaten Sidoarjo</span>
@@ -181,7 +181,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-lg bg-white p-1 border border-stone-200 shrink-0 flex items-center justify-center">
-          <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-full h-full object-contain" />
+          <img src="assets/logo-koni-sidoarjo.jpeg" alt="Logo KONI Kabupaten Sidoarjo" class="w-full h-full object-contain" />
         </div>
         <div>
           <div class="flex items-center gap-2 flex-wrap">
@@ -1171,7 +1171,7 @@
                 <span class="text-xs text-stone-500">Progress per Klaster Venue</span>
               </div>
               <div class="max-h-72 overflow-y-auto divide-y divide-stone-100 pr-1">
-                ${MONEV_GROUPS.map(g => {
+                ${getLiveOfficerGroups().map(g => {
                   const grpCabors = appState.cabors.filter(c => c.groupNo === g.no);
                   const doneCount = grpCabors.filter(c => getLatestReportForCabor(c.id) !== null).length;
                   return `
@@ -2313,7 +2313,10 @@
     }
 
     function openContactModal(officerName) {
-      const grp = MONEV_GROUPS.find(g => g.officer === officerName) || { officer: officerName, phone: "0812-3001-0100", venue: "-", cabors: [] };
+      const target = (officerName || "").trim().toLowerCase();
+      const grp = getLiveOfficerGroups().find(g => g.officer.toLowerCase() === target)
+        || MONEV_GROUPS.find(g => g.officer.toLowerCase() === target)
+        || { officer: officerName, phone: "-", venue: "-", cabors: [] };
       const body = `
         <div class="space-y-4">
           <div class="p-4 rounded-xl bg-[#fafaf8] border border-stone-200 flex items-center gap-4">
@@ -2784,8 +2787,10 @@
     }
 
     function openOfficerDetailModal(officerName) {
-      const grp = MONEV_GROUPS.find(g => g.officer === officerName);
-      const grpCabors = appState.cabors.filter(c => c.officer === officerName);
+      const target = (officerName || "").trim().toLowerCase();
+      const grp = getLiveOfficerGroups().find(g => g.officer.toLowerCase() === target)
+        || MONEV_GROUPS.find(g => g.officer.toLowerCase() === target);
+      const grpCabors = appState.cabors.filter(c => (c.officer || "").trim().toLowerCase() === target);
       const body = `
         <div class="space-y-3 text-xs">
           <div class="p-3 rounded-lg bg-[#fafaf8] border border-stone-200 flex items-center justify-between gap-2">
@@ -2870,7 +2875,7 @@
       function populateOfficerOptions(query = "") {
         const q = query.trim().toLowerCase();
         const currentVal = loginOfficer.value;
-        const list = MONEV_GROUPS.filter(g =>
+        const list = getLiveOfficerGroups().filter(g =>
           !q || g.officer.toLowerCase().includes(q) || (g.venue || "").toLowerCase().includes(q)
         );
         loginOfficer.innerHTML = list.length
@@ -3004,6 +3009,7 @@
 
       if (appState.gasUrl && !appState.isOffline) {
         fetchFromGasGet().then(() => {
+          populateOfficerOptions(loginOfficerSearch ? loginOfficerSearch.value : "");
           populateCaborOptions(loginCaborSearch ? loginCaborSearch.value : "");
           renderAll();
         }).catch(() => {});
