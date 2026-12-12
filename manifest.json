@@ -1,11 +1,17 @@
 {
   "name": "SIP-Porprov Sidoarjo 2027",
   "short_name": "SIP-Porprov",
+  "description": "Sistem Informasi & E-Monev Bapel Porprov KONI Kabupaten Sidoarjo — Powered by Bidang Data KONI Sidoarjo",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#f5f4f0",
+  "theme_color": "#9e1b24",
   "icons": [
-    { "src": "assets/logo-koni-sidoarjo.jpg", "sizes": "512x512", "type": "image/jpeg" }
+    {
+      "src": "assets/logo-koni-sidoarjo.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
   ]
 }

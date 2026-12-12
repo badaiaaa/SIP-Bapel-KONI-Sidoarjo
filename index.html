@@ -3,128 +3,226 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#9e1b24" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="assets/logo-koni-sidoarjo.jpg" />
   <title>SIP-Porprov Sidoarjo 2027 — Sistem Informasi & E-Monev Bapel</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <style>
-    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    :root {
+      --koni-crimson: #9e1b24;
+      --koni-crimson-dark: #7b131b;
+      --koni-navy: #111c2d;
+      --koni-gold: #c59b27;
+      --koni-paper: #f5f4f0;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--koni-paper);
+    }
+    .font-display {
+      font-family: 'Barlow Condensed', 'Plus Jakarta Sans', sans-serif;
+      letter-spacing: 0.015em;
+    }
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .koni-track-bg {
+      background-color: #111c2d;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
     .sig-canvas { touch-action: none; cursor: crosshair; }
     @media print {
       .no-print { display: none !important; }
+      body { background: #ffffff !important; }
     }
   </style>
 </head>
-<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="bg-[#f5f4f0] text-stone-800 antialiased min-h-screen flex flex-col">
 
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
 
-  <!-- Login Screen -->
-  <div id="login-screen" class="min-h-screen bg-slate-950 flex items-center justify-center p-4">
-    <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200">
-      <div class="bg-slate-900 px-6 py-6 text-center text-white">
-        <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-16 h-16 rounded-2xl mx-auto object-cover border-2 border-emerald-400/50 shadow-md" />
-        <h1 class="text-lg font-extrabold mt-3 tracking-tight">SIP-Porprov Sidoarjo 2027</h1>
-        <p class="text-xs text-slate-400 mt-0.5">Sistem Informasi & E-Monev Bapel Porprov</p>
-      </div>
-      <form id="login-form" class="p-6 space-y-4 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Pilih Peran Pengguna</label>
-          <select id="login-role" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
-            <option value="ketua_koni">Ketua KONI (Eksekutif)</option>
-            <option value="ketua_bapel">Ketua Bapel (Operasional)</option>
-            <option value="bidang_bapel">Bidang Teknis Bapel</option>
-            <option value="tim_monev">Tim Monev (20 Petugas Lapangan)</option>
-            <option value="cabor">Perwakilan Cabor (77 Cabor)</option>
-            <option value="admin">Super Admin</option>
-          </select>
-        </div>
+  <!-- Login Screen: Split-Screen Institutional Layout -->
+  <div id="login-screen" class="min-h-screen bg-[#f5f4f0] flex flex-col justify-center p-4 sm:p-6 lg:p-10">
+    <div class="max-w-5xl w-full mx-auto bg-white rounded-xl shadow-[0_12px_36px_-12px_rgba(17,28,45,0.18)] border border-stone-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12">
 
-        <div id="login-officer-wrap" class="hidden">
-          <label class="block font-bold text-slate-700 mb-1">Nama Petugas Monev</label>
-          <select id="login-officer" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-800 focus:outline-none focus:border-emerald-500"></select>
-        </div>
+      <!-- Left Panel: Identitas Resmi KONI Sidoarjo -->
+      <div class="lg:col-span-5 koni-track-bg text-white flex flex-col justify-between p-6 sm:p-8 relative border-b-4 lg:border-b-0 lg:border-r-4 border-[#9e1b24]">
+        <div class="h-1.5 w-full bg-gradient-to-r from-[#9e1b24] via-[#c59b27] to-[#9e1b24] absolute top-0 left-0"></div>
 
-        <div id="login-cabor-wrap" class="hidden">
-          <label class="block font-bold text-slate-700 mb-1">Pilih Cabang Olahraga</label>
-          <select id="login-cabor" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-slate-800 focus:outline-none focus:border-emerald-500"></select>
-        </div>
+        <div class="pt-2">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-white p-1.5 shadow-sm shrink-0 flex items-center justify-center border border-stone-200">
+              <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-full h-full object-contain" />
+            </div>
+            <div>
+              <span class="inline-block text-[10px] font-bold uppercase tracking-[0.16em] text-[#e8c663]">KONI Kabupaten Sidoarjo</span>
+              <h1 class="font-display text-2xl sm:text-3xl font-extrabold uppercase leading-none mt-1 text-white">
+                SIP-Porprov 2027
+              </h1>
+              <p class="text-xs text-stone-300 mt-1">Badan Pelaksana (Bapel) Puslatkab</p>
+            </div>
+          </div>
 
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">PIN Akses</label>
-          <input id="login-pin" type="password" inputmode="numeric" required placeholder="Masukkan 4 digit PIN..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-sm tracking-widest focus:outline-none focus:border-emerald-500" />
-          <div id="login-error" class="hidden text-rose-600 font-semibold mt-1">PIN tidak sesuai untuk peran yang dipilih.</div>
-        </div>
-
-        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-sm transition">
-          Masuk ke Aplikasi
-        </button>
-
-        <div id="demo-pin-guide" class="bg-slate-50 border border-slate-200 rounded-xl p-3 text-[11px] text-slate-600 space-y-1">
-          <div class="font-bold text-slate-700">Panduan PIN Demo (Klik untuk isi otomatis):</div>
-          <div class="flex flex-wrap gap-1.5 pt-1">
-            <button type="button" data-quick-role="ketua_koni" data-quick-pin="1001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Ketua KONI: 1001</button>
-            <button type="button" data-quick-role="ketua_bapel" data-quick-pin="2001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Ketua Bapel: 2001</button>
-            <button type="button" data-quick-role="bidang_bapel" data-quick-pin="3001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Bidang: 3001</button>
-            <button type="button" data-quick-role="tim_monev" data-quick-pin="4003" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Monev: 4003</button>
-            <button type="button" data-quick-role="cabor" data-quick-pin="5001" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Cabor: 5001</button>
-            <button type="button" data-quick-role="admin" data-quick-pin="9999" class="quick-login-chip px-2 py-1 rounded-lg bg-white border border-slate-300 hover:border-emerald-500 font-semibold">Admin: 9999</button>
+          <div class="mt-7 pt-6 border-t border-white/10 space-y-3">
+            <p class="text-xs sm:text-sm text-stone-200 leading-relaxed">
+              Portal terpadu pemantauan kesiapan latihan, evaluasi lapangan on-the-spot, dan eskalasi kendala cabang olahraga menuju Porprov Jawa Timur X/2027.
+            </p>
+            <div class="grid grid-cols-3 gap-2 pt-2">
+              <div class="bg-white/5 border border-white/10 rounded-lg p-2.5">
+                <div class="font-display text-xl font-bold text-white tabular-nums">77</div>
+                <div class="text-[10px] text-stone-300 uppercase tracking-wider">Cabor Binaan</div>
+              </div>
+              <div class="bg-white/5 border border-white/10 rounded-lg p-2.5">
+                <div class="font-display text-xl font-bold text-white tabular-nums">20</div>
+                <div class="text-[10px] text-stone-300 uppercase tracking-wider">Tim Monev</div>
+              </div>
+              <div class="bg-white/5 border border-white/10 rounded-lg p-2.5">
+                <div class="font-display text-xl font-bold text-[#e8c663] tabular-nums">1.000</div>
+                <div class="text-[10px] text-stone-300 uppercase tracking-wider">Target Poin</div>
+              </div>
+            </div>
           </div>
         </div>
-      </form>
+
+        <div class="mt-8 pt-4 border-t border-white/10 flex items-center justify-between text-[11px] text-stone-300">
+          <span>Sistem Informasi &amp; E-Monev</span>
+          <span class="font-semibold text-[#e8c663]">Delta Jaya</span>
+        </div>
+      </div>
+
+      <!-- Right Panel: Form Autentikasi -->
+      <div class="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-white">
+        <div>
+          <div class="border-b border-stone-200 pb-4 mb-5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#9e1b24]">Akses Portal Resmi</span>
+            <h2 class="text-lg sm:text-xl font-bold text-[#111c2d] mt-0.5">Masuk ke Aplikasi E-Monev</h2>
+            <p class="text-xs text-stone-500 mt-1">Pilih peran pengguna, tentukan penugasan apabila diperlukan, lalu masukkan 4 digit PIN akses Anda.</p>
+          </div>
+
+          <form id="login-form" class="space-y-4 text-xs">
+            <div>
+              <label for="login-role" class="block font-bold text-[#111c2d] mb-1.5">Pilih Peran Pengguna</label>
+              <select id="login-role" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white font-semibold text-stone-800 focus:outline-none focus:border-[#9e1b24] focus:ring-2 focus:ring-[#9e1b24]/15 transition">
+                <option value="ketua_koni">Ketua KONI</option>
+                <option value="ketua_bapel">Ketua Bapel</option>
+                <option value="bidang_bapel">Bidang Teknis Bapel</option>
+                <option value="tim_monev">Tim Monev</option>
+                <option value="cabor">Perwakilan Cabor</option>
+                <option value="admin">Super Admin</option>
+              </select>
+            </div>
+
+            <div id="login-officer-wrap" class="hidden space-y-1.5">
+              <label for="login-officer-search" class="block font-bold text-[#111c2d]">Nama Petugas Monev</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="login-officer-search" type="text" placeholder="Ketik nama petugas untuk menyaring..." class="w-full pl-8 pr-3 py-2 rounded-lg border border-stone-300 bg-stone-50 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9e1b24]" />
+              </div>
+              <label for="login-officer" class="sr-only">Daftar Petugas Monev</label>
+              <select id="login-officer" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white font-medium text-stone-800 focus:outline-none focus:border-[#9e1b24] focus:ring-2 focus:ring-[#9e1b24]/15"></select>
+            </div>
+
+            <div id="login-cabor-wrap" class="hidden space-y-1.5">
+              <label for="login-cabor-search" class="block font-bold text-[#111c2d]">Pilih Cabang Olahraga</label>
+              <div class="relative">
+                <i data-lucide="search" class="w-3.5 h-3.5 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="login-cabor-search" type="text" placeholder="Cari nama cabor atau area venue..." class="w-full pl-8 pr-3 py-2 rounded-lg border border-stone-300 bg-stone-50 text-stone-800 placeholder-stone-400 focus:outline-none focus:bg-white focus:border-[#9e1b24]" />
+              </div>
+              <label for="login-cabor" class="sr-only">Daftar Cabang Olahraga</label>
+              <select id="login-cabor" class="w-full px-3.5 py-2.5 rounded-lg border border-stone-300 bg-white font-medium text-stone-800 focus:outline-none focus:border-[#9e1b24] focus:ring-2 focus:ring-[#9e1b24]/15"></select>
+            </div>
+
+            <div>
+              <label for="login-pin" class="block font-bold text-[#111c2d] mb-1.5">PIN Akses</label>
+              <div class="relative">
+                <input id="login-pin" type="password" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" autocomplete="one-time-code" required placeholder="Masukkan 4 digit PIN..." class="w-full pl-3.5 pr-11 py-2.5 rounded-lg border border-stone-300 font-mono-code text-sm tracking-[0.25em] placeholder:tracking-normal placeholder:font-sans placeholder:text-xs text-stone-900 focus:outline-none focus:border-[#9e1b24] focus:ring-2 focus:ring-[#9e1b24]/15" />
+                <button id="toggle-pin-vis" type="button" aria-label="Tampilkan atau sembunyikan PIN" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 rounded-md text-stone-500 hover:text-stone-800 hover:bg-stone-100 transition">
+                  <i data-lucide="eye" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div id="login-error" class="hidden mt-2 px-3 py-2 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 font-semibold">
+                PIN tidak sesuai untuk peran yang dipilih atau koneksi server gagal.
+              </div>
+            </div>
+
+            <button id="btn-login-submit" type="submit" class="w-full py-3 rounded-lg bg-[#9e1b24] hover:bg-[#7b131b] text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+              <i data-lucide="log-in" class="w-4 h-4"></i>
+              <span>Masuk ke Aplikasi</span>
+            </button>
+
+            <p class="text-[11px] text-stone-500 pt-1">
+              Lupa PIN atau butuh aktivasi akun? Hubungi <strong class="text-stone-700">Bidang Data KONI Sidoarjo</strong> atau Admin Bapel.
+            </p>
+          </form>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-stone-500">
+          <span>&copy; 2026–2027 KONI Kabupaten Sidoarjo</span>
+          <span class="font-semibold text-[#111c2d]">Powered by Bidang Data KONI Sidoarjo</span>
+        </div>
+      </div>
+
     </div>
   </div>
 
-  <!-- Top Header -->
-  <header id="app-header" class="hidden bg-slate-900 text-white shadow-md sticky top-0 z-40 no-print">
+  <!-- Top Header (Institutional Grounded Design) -->
+  <header id="app-header" class="hidden bg-white text-stone-800 border-t-4 border-[#9e1b24] border-b border-stone-200 sticky top-0 z-40 no-print">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-11 h-11 rounded-xl object-cover border border-emerald-500/40 shadow-sm shrink-0" />
+        <div class="w-11 h-11 rounded-lg bg-white p-1 border border-stone-200 shrink-0 flex items-center justify-center">
+          <img src="assets/logo-koni-sidoarjo.jpg" alt="Logo KONI Kabupaten Sidoarjo" class="w-full h-full object-contain" />
+        </div>
         <div>
-          <div class="flex items-center gap-2">
-            <h1 class="font-bold text-base sm:text-lg tracking-tight leading-tight">SIP-Porprov Sidoarjo 2027</h1>
-            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="font-display font-extrabold text-lg sm:text-xl tracking-wide uppercase text-[#111c2d] leading-none">SIP-Porprov Sidoarjo 2027</h1>
+            <span class="hidden md:inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-300">
               Target 1.000 Poin
             </span>
           </div>
-          <p class="text-xs text-slate-400">Bapel Porprov X/2027 Surabaya &bull; 20 Petugas Monev &bull; 77 Cabor</p>
+          <p class="text-[11px] sm:text-xs text-stone-500 mt-0.5">Bapel Porprov X/2027 &bull; 20 Petugas Monev &bull; 77 Cabang Olahraga</p>
         </div>
       </div>
 
-      <!-- Controls: Offline Toggle & Role Switcher -->
-      <div class="flex flex-wrap items-center gap-2 sm:gap-3">
-        <button id="btn-network-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25">
-          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+      <!-- Controls: Offline Toggle & Active User -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-network-toggle" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100">
+          <span id="network-dot" class="w-2 h-2 rounded-full bg-emerald-600"></span>
           <span id="network-label">Mode Online</span>
         </button>
 
-        <button id="btn-sync-queue" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-slate-950 hover:bg-amber-400 transition shadow-sm">
+        <button id="btn-sync-queue" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 hover:bg-amber-400 transition shadow-sm">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Sinkronkan (<span id="sync-count">0</span>)</span>
         </button>
 
-        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 rounded-lg px-3 py-1.5">
-          <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-400"></i>
-          <span id="logged-user-label" class="text-xs font-semibold text-white">Ketua KONI</span>
+        <div class="flex items-center gap-2 bg-stone-100 border border-stone-200 rounded-lg px-3 py-1.5">
+          <i data-lucide="user-check" class="w-3.5 h-3.5 text-[#9e1b24]"></i>
+          <span id="logged-user-label" class="text-xs font-bold text-[#111c2d]">Ketua KONI</span>
         </div>
 
-        <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 transition">
+        <button id="btn-logout" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-[#9e1b24] border border-stone-300 hover:bg-rose-50 hover:border-rose-300 transition">
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span>Keluar</span>
         </button>
       </div>
     </div>
 
-    <!-- Role Access Banner & Navigation Tabs -->
-    <div class="bg-slate-800/90 border-t border-slate-700/70">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2 py-2">
-        <nav id="main-tabs" class="flex items-center gap-1 overflow-x-auto pb-0.5"></nav>
-        <div id="role-badge-info" class="text-[11px] text-slate-300 flex items-center gap-1.5"></div>
+    <!-- Role Access Banner & Underline Navigation Tabs -->
+    <div class="bg-[#fafaf8] border-t border-stone-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
+        <nav id="main-tabs" class="flex items-center gap-1 overflow-x-auto"></nav>
+        <div id="role-badge-info" class="py-2 text-[11px] text-stone-600 flex items-center gap-1.5"></div>
       </div>
     </div>
   </header>
@@ -132,17 +230,28 @@
   <!-- Main Content -->
   <main id="app-content" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6"></main>
 
+  <!-- Global Post-Login Footer -->
+  <footer id="app-footer" class="hidden border-t border-stone-200 bg-white mt-auto no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-stone-500">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#9e1b24]"></span>
+        <span>SIP-Porprov Sidoarjo 2027 &mdash; Sistem Informasi &amp; E-Monev Bapel</span>
+      </div>
+      <div class="font-semibold text-[#111c2d]">Powered by Bidang Data KONI Sidoarjo</div>
+    </div>
+  </footer>
+
   <!-- Modal Backdrop -->
-  <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-    <div id="modal-box" class="bg-white rounded-2xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <h3 id="modal-title" class="font-bold text-slate-900 text-base sm:text-lg">Detail</h3>
-        <button id="modal-close" type="button" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-200 hover:text-slate-800 transition">
+  <div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 bg-[#111c2d]/60 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4">
+    <div id="modal-box" class="bg-white rounded-xl border border-stone-200 shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-[#fafaf8]">
+        <h3 id="modal-title" class="font-bold text-[#111c2d] text-base sm:text-lg">Detail</h3>
+        <button id="modal-close" type="button" aria-label="Tutup modal" class="p-1.5 rounded-lg text-stone-500 hover:bg-stone-200 hover:text-stone-900 transition">
           <i data-lucide="x" class="w-5 h-5"></i>
         </button>
       </div>
       <div id="modal-body" class="p-5 overflow-y-auto flex-1 text-sm"></div>
-      <div id="modal-footer" class="px-5 py-3 border-t border-slate-200 bg-slate-50 flex flex-wrap justify-end gap-2"></div>
+      <div id="modal-footer" class="px-5 py-3 border-t border-stone-200 bg-[#fafaf8] flex flex-wrap justify-end gap-2"></div>
     </div>
   </div>
 
@@ -153,23 +262,23 @@
     const MONEV_GROUPS = [
       { no: 1, venue: "Gelanggang Remaja", officer: "Ambari Taufuq", phone: "0812-3001-0101", cabors: ["IBCA-MMA", "Kurash", "Sambo"] },
       { no: 2, venue: "THR", officer: "Drs. Abd. Qodim", phone: "0812-3001-0102", cabors: ["Barongsai", "Bridge", "Orado", "Dance Sport"] },
-      { no: 3, venue: "UINSA Gelora Pancasila", officer: "Beni Hadi Kuswoyo", phone: "0812-3001-0103", cabors: ["Kempo", "Muaythai", "Pencak Silat", "Pickle Ball"] },
-      { no: 4, venue: "Dharmawangsa", officer: "M. Rusli", phone: "0812-3001-0104", cabors: ["Soft Ball", "Hockey", "Sketboard", "Tarung Derajat"] },
+      { no: 3, venue: "UINSA Gelora Pancasila", officer: "Beni Hadi Kuswoyo", phone: "0812-3001-0103", cabors: ["Kempo", "Muaythai", "Pencak Silat", "Pickleball"] },
+      { no: 4, venue: "Dharmawangsa", officer: "M. Rusli", phone: "0812-3001-0104", cabors: ["Softball", "Hockey", "Skateboard", "Tarung Derajat"] },
       { no: 5, venue: "Surabaya Barat GBT", officer: "Amran Ali Saibo", phone: "0812-3001-0105", cabors: ["Sepak Bola", "Bermotor", "Kick Boxing", "Sepatu Roda"] },
-      { no: 6, venue: "Citraland", officer: "Sukaji Winarno", phone: "0812-3001-0106", cabors: ["Golf", "Senam", "Freestyle", "Hocky Indoor"] },
+      { no: 6, venue: "Citraland", officer: "Sukaji Winarno", phone: "0812-3001-0106", cabors: ["Golf", "Senam", "Freestyle", "Hockey Indoor"] },
       { no: 7, venue: "Surabaya Utara Brawijaya", officer: "Rahmat Noto Utomo", phone: "0812-3001-0107", cabors: ["Menembak", "Loncat Indah", "Dayung"] },
       { no: 8, venue: "UNESA", officer: "Rudi Kurnia", phone: "0812-3001-0108", cabors: ["Renang Kolam", "Selam Kolam", "Angkat Besi", "Binaraga", "Atletik"] },
-      { no: 9, venue: "UNESA", officer: "Nancy", phone: "0812-3001-0109", cabors: ["Berkuda Equstrian", "Bola Tangan", "Karate", "Basket"] },
-      { no: 10, venue: "UNESA", officer: "Dr. Wijono, M.Pd.", phone: "0812-3001-0110", cabors: ["Kabaddi", "Tinju", "Bola Volly Indoor", "Gulat", "Catur"] },
-      { no: 11, venue: "UNESA", officer: "Erik Yudho", phone: "0812-3001-0111", cabors: ["Criket", "Modern Pentathlon", "Petanque", "Triathlon"] },
-      { no: 12, venue: "UNESA", officer: "Sariadi", phone: "0812-3001-0112", cabors: ["Futsal", "Padel", "Tenis Lapangan", "Wood Ball"] },
+      { no: 9, venue: "UNESA", officer: "Nancy", phone: "0812-3001-0109", cabors: ["Berkuda Equestrian", "Bola Tangan", "Karate", "Basket"] },
+      { no: 10, venue: "UNESA", officer: "Dr. Wijono, M.Pd.", phone: "0812-3001-0110", cabors: ["Kabaddi", "Tinju", "Bola Voli Indoor", "Gulat", "Catur"] },
+      { no: 11, venue: "UNESA", officer: "Erik Yudho", phone: "0812-3001-0111", cabors: ["Cricket", "Modern Pentathlon", "Petanque", "Triathlon"] },
+      { no: 12, venue: "UNESA", officer: "Sariadi", phone: "0812-3001-0112", cabors: ["Futsal", "Padel", "Tenis Lapangan", "Woodball"] },
       { no: 13, venue: "Kertajaya", officer: "Ucok F. Situmorang", phone: "0812-3001-0113", cabors: ["Hapkido", "Judo", "Polo Air", "Renang Indah"] },
       { no: 14, venue: "Kertajaya", officer: "Mustain", phone: "0812-3001-0114", cabors: ["Panjat Tebing", "Tenis Meja", "Panahan"] },
       { no: 15, venue: "Kertajaya", officer: "Rudi Setiawan", phone: "0812-3001-0115", cabors: ["Bulu Tangkis", "Ju Jitsu", "Arung Jeram", "Sepak Takraw"] },
-      { no: 16, venue: "Ubaya UPN", officer: "Tri Cahyono", phone: "0812-3001-0116", cabors: ["Berkuda Memanah", "Angkat Berat", "Taq Ball", "Bilyard", "Floor Ball"] },
-      { no: 17, venue: "Arif Rahman Hakim", officer: "Ferry Setiawan", phone: "0812-3001-0117", cabors: ["E-Sport", "Base Ball", "Gate Ball", "Taekwondo"] },
-      { no: 18, venue: "Kenjeran", officer: "Denny Anderson", phone: "0812-3001-0118", cabors: ["Aerosport", "Volly Pantai", "Wushu", "Mini Soccer"] },
-      { no: 19, venue: "", officer: "Vita Dwi C", phone: "0812-3001-0119", cabors: ["OWS", "Sky Air", "OWF"] },
+      { no: 16, venue: "Ubaya UPN", officer: "Tri Cahyono", phone: "0812-3001-0116", cabors: ["Berkuda Memanah", "Angkat Berat", "Teqball", "Billiard", "Floorball"] },
+      { no: 17, venue: "Arif Rahman Hakim", officer: "Ferry Setiawan", phone: "0812-3001-0117", cabors: ["E-Sport", "Baseball", "Gateball", "Taekwondo"] },
+      { no: 18, venue: "Kenjeran", officer: "Denny Anderson", phone: "0812-3001-0118", cabors: ["Aerosport", "Voli Pantai", "Wushu", "Mini Soccer"] },
+      { no: 19, venue: "", officer: "Vita Dwi C", phone: "0812-3001-0119", cabors: ["OWS", "Ski Air", "OWF"] },
       { no: 20, venue: "", officer: "Sugeng Purnomo", phone: "0812-3001-0120", cabors: ["Rugby", "Balap Sepeda"] }
     ];
 
@@ -208,10 +317,10 @@
     }
 
     function getStatusBand(score) {
-      if (score === null || score === undefined) return { label: "Belum Monev", color: "slate", badge: "bg-slate-100 text-slate-600 border-slate-200" };
-      if (score >= 80) return { label: "Prima", color: "emerald", badge: "bg-emerald-50 text-emerald-700 border-emerald-200" };
-      if (score >= 60) return { label: "Perlu Pembinaan", color: "amber", badge: "bg-amber-50 text-amber-700 border-amber-200" };
-      return { label: "Kritis", color: "rose", badge: "bg-rose-50 text-rose-700 border-rose-200" };
+      if (score === null || score === undefined) return { label: "Belum Monev", color: "stone", badge: "bg-stone-100 text-stone-600 border-stone-200" };
+      if (score >= 80) return { label: "Prima", color: "emerald", badge: "bg-emerald-50 text-emerald-800 border-emerald-200" };
+      if (score >= 60) return { label: "Perlu Pembinaan", color: "amber", badge: "bg-amber-50 text-amber-800 border-amber-200" };
+      return { label: "Kritis", color: "crimson", badge: "bg-rose-50 text-[#9e1b24] border-rose-200" };
     }
 
     // Initial realistic Monev reports (termasuk riwayat multi-kunjungan Nov-Des 2026)
@@ -494,15 +603,6 @@
     // Tempel URL Web App Google Apps Script (Code.gs) di sini untuk sinkronisasi otomatis:
     const GAS_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzejUUKRE2zNsKX3Oho4x7B0z3vKn_Xa15WiIGQwwz8QbGpF26oYYaw1LHdSGFpFH2PLQ/exec";
 
-    const ROLE_PINS = {
-      ketua_koni: ["1001"],
-      ketua_bapel: ["2001"],
-      bidang_bapel: ["3001"],
-      tim_monev: ["4003", "1234"],
-      cabor: ["5001", "1234"],
-      admin: ["9999"]
-    };
-
     let appState = {
       isAuthenticated: false,
       role: "ketua_koni",
@@ -523,6 +623,29 @@
       filterTicketUrgency: "Semua"
     };
 
+    const CABOR_NAME_FIXES = {
+      "Pickle Ball": "Pickleball",
+      "Soft Ball": "Softball",
+      "Sketboard": "Skateboard",
+      "Hocky Indoor": "Hockey Indoor",
+      "Berkuda Equstrian": "Berkuda Equestrian",
+      "Bola Volly Indoor": "Bola Voli Indoor",
+      "Volly Pantai": "Voli Pantai",
+      "Criket": "Cricket",
+      "Wood Ball": "Woodball",
+      "Taq Ball": "Teqball",
+      "Bilyard": "Billiard",
+      "Floor Ball": "Floorball",
+      "Base Ball": "Baseball",
+      "Gate Ball": "Gateball",
+      "Sky Air": "Ski Air"
+    };
+
+    function normalizeCaborName(name) {
+      const clean = String(name || "").trim();
+      return CABOR_NAME_FIXES[clean] || clean;
+    }
+
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -532,7 +655,9 @@
         if (parsed.reports) appState.reports = parsed.reports;
         if (parsed.offlineQueue) appState.offlineQueue = parsed.offlineQueue;
         if (parsed.tickets) appState.tickets = parsed.tickets;
-        if (parsed.cabors) appState.cabors = parsed.cabors;
+        if (parsed.cabors) {
+          appState.cabors = parsed.cabors.map(c => ({ ...c, name: normalizeCaborName(c.name) }));
+        }
       }
     } catch (e) { /* Ignore storage errors in restricted iframe */ }
 
@@ -564,7 +689,7 @@
         appState.cabors = json.master_cabor.map(r => ({
           id: r.cabor_id,
           groupNo: Number(r.group_no),
-          name: r.nama_cabor,
+          name: normalizeCaborName(r.nama_cabor),
           venue: r.area_venue || "Belum Diisi",
           officer: r.petugas_monev,
           officerPhone: r.no_wa_monev || "-",
@@ -702,25 +827,36 @@
     let chartInstances = {};
 
     // =========================================================================
-    // 3. UTILITIES & TOASTS
+    // 3. UTILITIES, SANITIZATION & TOASTS
     // =========================================================================
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function showToast(message, type = "info") {
       const container = document.getElementById("toast-container");
       const colors = {
-        success: "bg-emerald-600 text-white border-emerald-500",
-        warning: "bg-amber-500 text-slate-950 border-amber-400",
-        error: "bg-rose-600 text-white border-rose-500",
-        info: "bg-slate-800 text-white border-slate-700"
+        success: "bg-emerald-700 text-white border-emerald-800",
+        warning: "bg-amber-500 text-stone-950 border-amber-600",
+        error: "bg-[#9e1b24] text-white border-[#7b131b]",
+        info: "bg-[#111c2d] text-white border-stone-700"
       };
       const el = document.createElement("div");
-      el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
-      el.innerHTML = `<span>${message}</span><button type="button" class="opacity-75 hover:opacity-100 font-bold">✕</button>`;
+      el.className = `pointer-events-auto px-4 py-3 rounded-lg shadow-lg border text-xs font-medium flex items-center justify-between gap-3 transition-all ${colors[type] || colors.info}`;
+      el.innerHTML = `<span>${escapeHtml(message)}</span><button type="button" aria-label="Tutup notifikasi" class="opacity-75 hover:opacity-100 font-bold">✕</button>`;
       el.querySelector("button").addEventListener("click", () => el.remove());
       container.appendChild(el);
       setTimeout(() => { if (el.parentNode) el.remove(); }, 4000);
     }
 
-    const TODAY_REF = new Date("2026-12-11T00:00:00");
+    const _nowDate = new Date();
+    const TODAY_REF = new Date(_nowDate.getFullYear(), _nowDate.getMonth(), _nowDate.getDate());
+    const TODAY_ISO = `${_nowDate.getFullYear()}-${String(_nowDate.getMonth() + 1).padStart(2, "0")}-${String(_nowDate.getDate()).padStart(2, "0")}`;
 
     function getReportsForCabor(caborId) {
       return appState.reports
@@ -743,10 +879,10 @@
 
     function formatAgeBadge(dateStr) {
       const days = getDaysSince(dateStr);
-      if (days === null) return `<span class="text-slate-400 italic">Belum pernah</span>`;
-      if (days === 0) return `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-semibold">Hari ini</span>`;
-      if (days <= 7) return `<span class="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 font-semibold">${days} hari lalu</span>`;
-      return `<span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-semibold">${days} hari lalu</span>`;
+      if (days === null) return `<span class="text-stone-400 italic">Belum pernah</span>`;
+      if (days === 0) return `<span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">Hari ini</span>`;
+      if (days <= 7) return `<span class="px-2 py-0.5 rounded bg-sky-50 text-sky-800 border border-sky-200 font-semibold">${days} hari lalu</span>`;
+      return `<span class="px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 font-semibold">${days} hari lalu</span>`;
     }
 
     function getCaborSummary(cabor) {
@@ -819,14 +955,14 @@
         }
       }
 
-      // Tabs
+      // Tabs (Institutional Underline Tabs)
       const tabsEl = document.getElementById("main-tabs");
       tabsEl.innerHTML = roleCfg.tabs.map(tKey => {
         const meta = TAB_META[tKey];
         const active = appState.activeTab === tKey;
-        const badge = tKey === "tickets" ? `<span class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] ${active ? "bg-emerald-600 text-white" : "bg-rose-500/20 text-rose-300"}">${appState.tickets.filter(t => t.status !== "Selesai").length}</span>` : "";
+        const badge = tKey === "tickets" ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums ${active ? "bg-[#9e1b24] text-white" : "bg-rose-100 text-[#9e1b24]"}">${appState.tickets.filter(t => t.status !== "Selesai").length}</span>` : "";
         return `
-          <button type="button" data-tab="${tKey}" class="tab-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition ${active ? "bg-emerald-500 text-slate-950 shadow-sm" : "text-slate-300 hover:bg-slate-700/70 hover:text-white"}">
+          <button type="button" data-tab="${tKey}" class="tab-btn inline-flex items-center gap-1.5 px-3 py-2.5 border-b-2 text-xs font-bold whitespace-nowrap transition ${active ? "border-[#9e1b24] text-[#9e1b24] bg-white" : "border-transparent text-stone-600 hover:text-[#111c2d] hover:bg-stone-100/70"}">
             <i data-lucide="${meta.icon}" class="w-3.5 h-3.5"></i>
             <span>${meta.label}</span>
             ${badge}
@@ -843,8 +979,8 @@
 
       // Role badge info
       document.getElementById("role-badge-info").innerHTML = `
-        <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-400"></i>
-        <span>${roleCfg.desc}</span>
+        <i data-lucide="shield" class="w-3.5 h-3.5 text-[#9e1b24]"></i>
+        <span>${escapeHtml(roleCfg.desc)}</span>
       `;
 
       // Network / Offline Sync UI
@@ -852,12 +988,12 @@
       const netDot = document.getElementById("network-dot");
       const netLabel = document.getElementById("network-label");
       if (appState.isOffline) {
-        netBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-500/40 bg-amber-500/15 text-amber-300 hover:bg-amber-500/25";
-        netDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        netBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100";
+        netDot.className = "w-2 h-2 rounded-full bg-amber-600";
         netLabel.textContent = "Mode Offline (Venue Minim Sinyal)";
       } else {
-        netBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25";
-        netDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+        netBtn.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100";
+        netDot.className = "w-2 h-2 rounded-full bg-emerald-600";
         netLabel.textContent = "Mode Online";
       }
 
@@ -882,103 +1018,105 @@
       const main = document.getElementById("app-content");
       main.innerHTML = `
         <div class="space-y-6">
-          <!-- Top Executive Action & Quick Search for Ketua KONI / Ketua Bapel -->
-          <div class="bg-gradient-to-r from-slate-900 to-slate-800 rounded-2xl p-5 text-white shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <!-- Executive Summary Bar (Institutional Navy + Crimson/Gold Accent) -->
+          <div class="koni-track-bg rounded-xl p-5 sm:p-6 text-white border border-[#1d2e4a] border-l-4 border-l-[#9e1b24] flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-sm">
             <div>
-              <h2 class="text-lg sm:text-xl font-bold">Pantauan Prestasi & Kesiapan Puslatkab 2027</h2>
-              <p class="text-xs sm:text-sm text-slate-300 mt-1">
-                Rumus Otomatis: <span class="text-emerald-300 font-semibold">30% Administrasi + 70% Observasi Lapangan</span> &bull; Target KONI Sidoarjo: <span class="font-semibold text-white">1.000 Poin</span>
+              <div class="text-[11px] font-bold uppercase tracking-[0.14em] text-[#e8c663]">Rekapitulasi Puslatkab Porprov X/2027</div>
+              <h2 class="font-display text-2xl sm:text-3xl font-extrabold uppercase tracking-wide mt-0.5">Pantauan Prestasi &amp; Kesiapan Cabor</h2>
+              <p class="text-xs sm:text-sm text-stone-300 mt-1">
+                Bobot Penilaian: <span class="text-white font-semibold">30% Administrasi + 70% Observasi Lapangan</span> &bull; Target KONI Sidoarjo: <span class="font-bold text-[#e8c663] tabular-nums">1.000 Poin</span>
               </p>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
               <div class="relative flex-1 sm:w-72">
-                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                <input id="dash-quick-search" type="text" value="${appState.searchQuery}" placeholder="Cari cabor atau petugas Monev..." class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/60 border border-slate-700 text-xs sm:text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400" />
+                <i data-lucide="search" class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <label for="dash-quick-search" class="sr-only">Cari cabor atau petugas Monev</label>
+                <input id="dash-quick-search" type="text" value="${escapeHtml(appState.searchQuery)}" placeholder="Cari cabor atau petugas Monev..." class="w-full pl-9 pr-3 py-2.5 rounded-lg bg-white text-xs sm:text-sm text-stone-900 placeholder-stone-400 border border-stone-200 focus:outline-none focus:ring-2 focus:ring-[#c59b27]" />
               </div>
-              <button id="btn-dash-go-dir" type="button" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs sm:text-sm transition whitespace-nowrap">
-                Lihat 77 Cabor
+              <button id="btn-dash-go-dir" type="button" class="px-4 py-2.5 rounded-lg bg-[#9e1b24] hover:bg-[#7b131b] text-white font-bold text-xs sm:text-sm transition whitespace-nowrap shadow-sm">
+                Direktori 77 Cabor
               </button>
             </div>
           </div>
 
           <!-- Quick Search Live Results (when typing) -->
-          <div id="dash-search-results" class="${appState.searchQuery.trim() ? "" : "hidden"} bg-white rounded-2xl border border-emerald-200 shadow-sm p-4"></div>
+          <div id="dash-search-results" class="${appState.searchQuery.trim() ? "" : "hidden"} bg-white rounded-xl border border-stone-300 shadow-sm p-4"></div>
 
-          <!-- KPI Cards (Clickable for Details) -->
+          <!-- KPI Cards (Structured Institutional Top-Rule Cards) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <button id="kpi-card-monitored" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-blue-400 hover:shadow-md transition group cursor-pointer">
+            <button id="kpi-card-monitored" type="button" class="text-left bg-white rounded-xl p-4 border border-stone-200 border-t-[3px] border-t-[#111c2d] shadow-sm hover:border-stone-300 hover:shadow transition group cursor-pointer">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Cabor Terpantau</span>
-                <span class="p-2 rounded-lg bg-blue-50 text-blue-600 group-hover:bg-blue-100"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Cabor Terpantau</span>
+                <span class="p-2 rounded-lg bg-stone-100 text-[#111c2d] group-hover:bg-stone-200"><i data-lucide="clipboard-list" class="w-4 h-4"></i></span>
               </div>
               <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-extrabold text-slate-900">${stats.monitored}</span>
-                <span class="text-xs font-medium text-slate-500">/ ${stats.totalCabor} Cabor</span>
+                <span class="font-display text-3xl font-extrabold text-[#111c2d] tabular-nums">${stats.monitored}</span>
+                <span class="text-xs font-medium text-stone-500 tabular-nums">/ ${stats.totalCabor} Cabor</span>
               </div>
-              <div class="flex items-center justify-between mt-1.5">
-                <p class="text-[11px] text-slate-500">${stats.belum} belum di-Monev</p>
-                <span class="text-[11px] font-semibold text-blue-600 group-hover:underline">Lihat detail &rarr;</span>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
+                <p class="text-[11px] text-stone-500">${stats.belum} belum di-Monev</p>
+                <span class="text-[11px] font-bold text-[#111c2d] group-hover:underline">Lihat detail &rarr;</span>
               </div>
             </button>
 
-            <button id="kpi-card-score" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-emerald-400 hover:shadow-md transition group cursor-pointer">
+            <button id="kpi-card-score" type="button" class="text-left bg-white rounded-xl p-4 border border-stone-200 border-t-[3px] border-t-emerald-700 shadow-sm hover:border-stone-300 hover:shadow transition group cursor-pointer">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Rata-rata Skor Kesiapan</span>
-                <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600 group-hover:bg-emerald-100"><i data-lucide="activity" class="w-4 h-4"></i></span>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Rata-rata Kesiapan</span>
+                <span class="p-2 rounded-lg bg-emerald-50 text-emerald-700 group-hover:bg-emerald-100"><i data-lucide="activity" class="w-4 h-4"></i></span>
               </div>
               <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-extrabold text-slate-900">${stats.avgScore}%</span>
-                <span class="text-xs font-semibold ${stats.avgScore >= 80 ? "text-emerald-600" : stats.avgScore >= 60 ? "text-amber-600" : "text-rose-600"}">
+                <span class="font-display text-3xl font-extrabold text-[#111c2d] tabular-nums">${stats.avgScore}%</span>
+                <span class="text-xs font-bold ${stats.avgScore >= 80 ? "text-emerald-700" : stats.avgScore >= 60 ? "text-amber-700" : "text-[#9e1b24]"}">
                   ${stats.avgScore >= 80 ? "Prima" : stats.avgScore >= 60 ? "Perlu Pembinaan" : "Kritis"}
                 </span>
               </div>
-              <div class="flex items-center justify-between mt-1.5">
-                <p class="text-[11px] text-slate-500">${stats.prima} Prima &bull; ${stats.pembinaan} Pemb. &bull; ${stats.kritis} Kritis</p>
-                <span class="text-[11px] font-semibold text-emerald-600 group-hover:underline">Rincian &rarr;</span>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
+                <p class="text-[11px] text-stone-500">${stats.prima} Prima &bull; ${stats.pembinaan} Pemb. &bull; ${stats.kritis} Kritis</p>
+                <span class="text-[11px] font-bold text-emerald-700 group-hover:underline">Rincian &rarr;</span>
               </div>
             </button>
 
-            <button id="kpi-card-points" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-amber-400 hover:shadow-md transition group cursor-pointer">
+            <button id="kpi-card-points" type="button" class="text-left bg-white rounded-xl p-4 border border-stone-200 border-t-[3px] border-t-[#c59b27] shadow-sm hover:border-stone-300 hover:shadow transition group cursor-pointer">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Proyeksi Poin (Terinput)</span>
-                <span class="p-2 rounded-lg bg-amber-50 text-amber-600 group-hover:bg-amber-100"><i data-lucide="trophy" class="w-4 h-4"></i></span>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Proyeksi Poin</span>
+                <span class="p-2 rounded-lg bg-amber-50 text-amber-700 group-hover:bg-amber-100"><i data-lucide="trophy" class="w-4 h-4"></i></span>
               </div>
               <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-extrabold text-slate-900">${stats.totalPointsEst}</span>
-                <span class="text-xs font-medium text-slate-500">/ 1.000 Poin (${pctTarget}%)</span>
+                <span class="font-display text-3xl font-extrabold text-[#111c2d] tabular-nums">${stats.totalPointsEst}</span>
+                <span class="text-xs font-medium text-stone-500 tabular-nums">/ 1.000 Poin (${pctTarget}%)</span>
               </div>
-              <div class="w-full bg-slate-100 rounded-full h-1.5 mt-2">
-                <div class="bg-amber-500 h-1.5 rounded-full" style="width: ${pctTarget}%"></div>
+              <div class="w-full bg-stone-100 rounded-full h-1.5 mt-2">
+                <div class="bg-[#c59b27] h-1.5 rounded-full" style="width: ${pctTarget}%"></div>
               </div>
-              <div class="flex items-center justify-between mt-1.5">
-                <p class="text-[11px] text-slate-500">${stats.totalEmas}E &bull; ${stats.totalPerak}P &bull; ${stats.totalPerunggu}Pr</p>
-                <span class="text-[11px] font-semibold text-amber-600 group-hover:underline">Poin cabor &rarr;</span>
+              <div class="flex items-center justify-between mt-2">
+                <p class="text-[11px] text-stone-500 tabular-nums">${stats.totalEmas}E &bull; ${stats.totalPerak}P &bull; ${stats.totalPerunggu}Pr</p>
+                <span class="text-[11px] font-bold text-amber-800 group-hover:underline">Poin cabor &rarr;</span>
               </div>
             </button>
 
-            <button id="kpi-card-tickets" type="button" class="text-left bg-white rounded-2xl p-4 border border-slate-200 shadow-sm hover:border-rose-400 hover:shadow-md transition group cursor-pointer">
+            <button id="kpi-card-tickets" type="button" class="text-left bg-white rounded-xl p-4 border border-stone-200 border-t-[3px] border-t-[#9e1b24] shadow-sm hover:border-stone-300 hover:shadow transition group cursor-pointer">
               <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Kendala & SLA Terbuka</span>
-                <span class="p-2 rounded-lg bg-rose-50 text-rose-600 group-hover:bg-rose-100"><i data-lucide="alert-octagon" class="w-4 h-4"></i></span>
+                <span class="text-[11px] font-bold text-stone-500 uppercase tracking-wider">Kendala &amp; SLA Terbuka</span>
+                <span class="p-2 rounded-lg bg-rose-50 text-[#9e1b24] group-hover:bg-rose-100"><i data-lucide="alert-octagon" class="w-4 h-4"></i></span>
               </div>
               <div class="mt-2 flex items-baseline gap-2">
-                <span class="text-2xl font-extrabold text-rose-600">${stats.openCriticalTickets}</span>
-                <span class="text-xs font-semibold text-slate-600">Kritis (Merah)</span>
+                <span class="font-display text-3xl font-extrabold text-[#9e1b24] tabular-nums">${stats.openCriticalTickets}</span>
+                <span class="text-xs font-bold text-stone-600">Kritis (Merah)</span>
               </div>
-              <div class="flex items-center justify-between mt-1.5">
-                <p class="text-[11px] text-slate-500">Total ${stats.openTickets} tiket aktif</p>
-                <span class="text-[11px] font-semibold text-rose-600 group-hover:underline">Buka daftar &rarr;</span>
+              <div class="flex items-center justify-between mt-2 pt-2 border-t border-stone-100">
+                <p class="text-[11px] text-stone-500">Total ${stats.openTickets} tiket aktif</p>
+                <span class="text-[11px] font-bold text-[#9e1b24] group-hover:underline">Buka daftar &rarr;</span>
               </div>
             </button>
           </div>
 
           <!-- Charts Row -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
+            <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-stone-100">
                 <div>
-                  <h3 class="font-bold text-slate-900 text-sm">Distribusi Kesiapan Cabor</h3>
-                  <p class="text-xs text-slate-500">Berdasarkan Skor Gabungan Otomatis (30% Admin + 70% Observasi)</p>
+                  <h3 class="font-bold text-[#111c2d] text-sm">Distribusi Kesiapan Cabor</h3>
+                  <p class="text-xs text-stone-500">Berdasarkan Skor Gabungan Otomatis (30% Admin + 70% Observasi)</p>
                 </div>
               </div>
               <div class="relative h-64">
@@ -986,11 +1124,11 @@
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-3">
+            <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-stone-100">
                 <div>
-                  <h3 class="font-bold text-slate-900 text-sm">Skor Kesiapan Cabor Terpantau</h3>
-                  <p class="text-xs text-slate-500">Klik nama cabor pada Direktori untuk rincian PDF & kontak PIC</p>
+                  <h3 class="font-bold text-[#111c2d] text-sm">Skor Kesiapan Cabor Terpantau</h3>
+                  <p class="text-xs text-stone-500">Klik nama cabor pada Direktori untuk rincian PDF &amp; kontak PIC</p>
                 </div>
               </div>
               <div class="relative h-64">
@@ -1001,50 +1139,50 @@
 
           <!-- Bottom Row: Critical Tickets & Officer Workload Summary -->
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-2">
-                  <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>
-                  Eskalasi Kendala Prioritas (Merah & Kuning)
+            <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+              <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-stone-100">
+                <h3 class="font-bold text-[#111c2d] text-sm flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#9e1b24]"></span>
+                  Eskalasi Kendala Prioritas (Merah &amp; Kuning)
                 </h3>
-                <button id="btn-dash-tickets" type="button" class="text-xs font-semibold text-emerald-600 hover:underline">Kelola Semua</button>
+                <button id="btn-dash-tickets" type="button" class="text-xs font-bold text-[#9e1b24] hover:underline">Kelola Semua</button>
               </div>
               <div class="space-y-3">
                 ${appState.tickets.filter(t => t.status !== "Selesai").slice(0, 4).map(t => `
-                  <div class="p-3 rounded-xl border ${t.urgensi === "Merah" ? "border-rose-200 bg-rose-50/40" : "border-amber-200 bg-amber-50/40"} flex items-start justify-between gap-3">
+                  <div class="p-3 rounded-lg border border-stone-200 border-l-4 ${t.urgensi === "Merah" ? "border-l-[#9e1b24] bg-rose-50/30" : "border-l-amber-500 bg-amber-50/30"} flex items-start justify-between gap-3">
                     <div>
                       <div class="flex items-center gap-2 flex-wrap">
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.urgensi === "Merah" ? "bg-rose-600 text-white" : "bg-amber-500 text-slate-950"}">${t.urgensi}</span>
-                        <span class="font-bold text-xs text-slate-900">${t.caborName}</span>
-                        <span class="text-[11px] text-slate-500">&bull; PIC: ${t.officer}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${t.urgensi === "Merah" ? "bg-[#9e1b24] text-white" : "bg-amber-400 text-stone-950"}">${escapeHtml(t.urgensi)}</span>
+                        <span class="font-bold text-xs text-[#111c2d]">${escapeHtml(t.caborName)}</span>
+                        <span class="text-[11px] text-stone-500">&bull; PIC: ${escapeHtml(t.officer)}</span>
                       </div>
-                      <p class="text-xs font-medium text-slate-800 mt-1">${t.judul}</p>
-                      ${t.arahanKoni ? `<p class="text-[11px] text-blue-700 mt-1 font-medium">Arahan Ketua KONI: "${t.arahanKoni}"</p>` : ""}
+                      <p class="text-xs font-semibold text-stone-800 mt-1">${escapeHtml(t.judul)}</p>
+                      ${t.arahanKoni ? `<p class="text-[11px] text-[#111c2d] mt-1 font-medium bg-stone-100 px-2 py-1 rounded">Arahan Ketua KONI: "${escapeHtml(t.arahanKoni)}"</p>` : ""}
                     </div>
-                    <span class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-white border border-slate-200 text-slate-700 shrink-0">${t.status}</span>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-white border border-stone-200 text-stone-700 shrink-0">${escapeHtml(t.status)}</span>
                   </div>
                 `).join("")}
               </div>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-              <div class="flex items-center justify-between mb-4">
-                <h3 class="font-bold text-slate-900 text-sm">Kepatuhan Laporan 20 Petugas Monev</h3>
-                <span class="text-xs text-slate-500">Progress per Klaster Venue</span>
+            <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+              <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-stone-100">
+                <h3 class="font-bold text-[#111c2d] text-sm">Kepatuhan Laporan 20 Petugas Monev</h3>
+                <span class="text-xs text-stone-500">Progress per Klaster Venue</span>
               </div>
-              <div class="max-h-72 overflow-y-auto divide-y divide-slate-100 pr-1">
+              <div class="max-h-72 overflow-y-auto divide-y divide-stone-100 pr-1">
                 ${MONEV_GROUPS.map(g => {
                   const grpCabors = appState.cabors.filter(c => c.groupNo === g.no);
                   const doneCount = grpCabors.filter(c => getLatestReportForCabor(c.id) !== null).length;
                   return `
-                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-slate-50 rounded-lg px-2 transition">
-                      <button type="button" data-officer-detail="${g.officer}" class="btn-officer-detail text-left flex-1 cursor-pointer">
-                        <p class="font-semibold text-slate-800 hover:text-emerald-700">${g.no}. ${g.officer}</p>
-                        <p class="text-[11px] text-slate-500">${g.venue || "Venue belum diisi"} &bull; ${grpCabors.map(c => c.name).join(", ")}</p>
+                    <div class="py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-stone-50 rounded-lg px-2 transition">
+                      <button type="button" data-officer-detail="${escapeHtml(g.officer)}" class="btn-officer-detail text-left flex-1 cursor-pointer">
+                        <p class="font-semibold text-[#111c2d] hover:text-[#9e1b24]">${g.no}. ${escapeHtml(g.officer)}</p>
+                        <p class="text-[11px] text-stone-500">${escapeHtml(g.venue || "Venue belum diisi")} &bull; ${grpCabors.map(c => escapeHtml(c.name)).join(", ")}</p>
                       </button>
                       <div class="flex items-center gap-2 shrink-0">
-                        <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${doneCount > 0 ? "bg-emerald-50 text-emerald-700 border border-emerald-200" : "bg-slate-100 text-slate-600"}">${doneCount}/${grpCabors.length}</span>
-                        <button type="button" data-pic="${g.officer}" class="btn-contact-pic p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-emerald-600" title="Hubungi Petugas">
+                        <span class="px-2 py-0.5 rounded text-[11px] font-bold tabular-nums ${doneCount > 0 ? "bg-emerald-50 text-emerald-800 border border-emerald-200" : "bg-stone-100 text-stone-600"}">${doneCount}/${grpCabors.length}</span>
+                        <button type="button" data-pic="${escapeHtml(g.officer)}" aria-label="Hubungi ${escapeHtml(g.officer)}" class="btn-contact-pic p-1.5 rounded-lg text-stone-500 hover:bg-stone-100 hover:text-[#9e1b24]" title="Hubungi Petugas">
                           <i data-lucide="phone" class="w-3.5 h-3.5"></i>
                         </button>
                       </div>
@@ -1104,27 +1242,27 @@
 
       box.classList.remove("hidden");
       if (!matches.length) {
-        box.innerHTML = `<p class="text-xs text-slate-500">Tidak ditemukan cabor atau petugas Monev yang cocok dengan "<strong>${appState.searchQuery}</strong>".</p>`;
+        box.innerHTML = `<p class="text-xs text-stone-500">Tidak ditemukan cabor atau petugas Monev yang cocok dengan "<strong>${escapeHtml(appState.searchQuery)}</strong>".</p>`;
         return;
       }
       box.innerHTML = `
-        <p class="text-xs font-bold text-slate-700 mb-2">Hasil Pencarian Cepat (${matches.length} ditemukan):</p>
+        <p class="text-xs font-bold text-[#111c2d] mb-2">Hasil Pencarian Cepat (${matches.length} ditemukan):</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           ${matches.map(c => {
             const sum = getCaborSummary(c);
             return `
-              <div class="p-3 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/70 flex flex-col justify-between gap-2">
+              <div class="p-3 rounded-lg border border-stone-200 hover:border-[#9e1b24] bg-[#fafaf8] flex flex-col justify-between gap-2">
                 <div>
                   <div class="flex items-center justify-between gap-1">
-                    <span class="font-bold text-xs text-slate-900">${c.name}</span>
-                    <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "%" : "Belum"}</span>
+                    <span class="font-bold text-xs text-[#111c2d]">${escapeHtml(c.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "%" : "Belum"}</span>
                   </div>
-                  <p class="text-[11px] text-slate-600 mt-1">PIC: <strong>${c.officer}</strong></p>
-                  <p class="text-[11px] text-slate-500">Venue: ${c.venue}</p>
+                  <p class="text-[11px] text-stone-600 mt-1">PIC: <strong>${escapeHtml(c.officer)}</strong></p>
+                  <p class="text-[11px] text-stone-500">Venue: ${escapeHtml(c.venue)}</p>
                 </div>
                 <div class="flex items-center gap-1.5 pt-1">
-                  <button type="button" data-cid="${c.id}" class="btn-view-cabor flex-1 py-1 rounded-lg bg-slate-900 text-white text-[11px] font-semibold hover:bg-slate-800">Rapor</button>
-                  <button type="button" data-pic="${c.officer}" class="btn-contact-pic px-2 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-semibold hover:bg-emerald-200">Kontak PIC</button>
+                  <button type="button" data-cid="${escapeHtml(c.id)}" class="btn-view-cabor flex-1 py-1.5 rounded bg-[#111c2d] text-white text-[11px] font-semibold hover:bg-[#1e2f4b]">Rapor</button>
+                  <button type="button" data-pic="${escapeHtml(c.officer)}" class="btn-contact-pic px-2.5 py-1.5 rounded bg-stone-200 text-[#111c2d] text-[11px] font-semibold hover:bg-stone-300">Kontak PIC</button>
                 </div>
               </div>
             `;
@@ -1147,7 +1285,7 @@
             labels: ["Prima (80-100%)", "Perlu Pembinaan (60-79%)", "Kritis (<60%)", "Belum Monev"],
             datasets: [{
               data: [stats.prima, stats.pembinaan, stats.kritis, stats.belum],
-              backgroundColor: ["#10b981", "#f59e0b", "#ef4444", "#cbd5e1"],
+              backgroundColor: ["#15803d", "#d97706", "#9e1b24", "#d6d3cd"],
               borderWidth: 0
             }]
           },
@@ -1174,8 +1312,8 @@
             datasets: [{
               label: "Skor Gabungan (%)",
               data: monitoredList.map(x => x.sum.scores.total),
-              backgroundColor: monitoredList.map(x => x.sum.scores.total >= 80 ? "#10b981" : x.sum.scores.total >= 60 ? "#f59e0b" : "#ef4444"),
-              borderRadius: 6
+              backgroundColor: monitoredList.map(x => x.sum.scores.total >= 80 ? "#15803d" : x.sum.scores.total >= 60 ? "#d97706" : "#9e1b24"),
+              borderRadius: 4
             }]
           },
           options: {
@@ -1196,40 +1334,27 @@
     // =========================================================================
     function renderDirectory() {
       const venues = ["Semua", ...new Set(appState.cabors.map(c => c.venue))];
-      const filtered = appState.cabors.filter(c => {
-        if (appState.role === "tim_monev" && c.officer !== appState.selectedOfficer) {
-          // Tim Monev can view all in directory or highlight theirs; let's add toggle or show all with badge
-        }
-        const q = appState.searchQuery.trim().toLowerCase();
-        const matchQ = !q || c.name.toLowerCase().includes(q) || c.officer.toLowerCase().includes(q) || c.venue.toLowerCase().includes(q);
-        const matchV = appState.filterVenue === "Semua" || c.venue === appState.filterVenue;
-        const sum = getCaborSummary(c);
-        const matchS = appState.filterStatus === "Semua" || sum.band.label === appState.filterStatus;
-        const days = sum.report ? getDaysSince(sum.report.date) : null;
-        let matchP = true;
-        if (appState.filterPeriod === "<=7") matchP = (days !== null && days <= 7);
-        else if (appState.filterPeriod === ">7") matchP = (days !== null && days > 7);
-        else if (appState.filterPeriod === "Belum") matchP = (days === null);
-        return matchQ && matchV && matchS && matchP;
-      });
-
       const main = document.getElementById("app-content");
       main.innerHTML = `
         <div class="space-y-4">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
-              <h2 class="font-bold text-slate-900 text-base">Direktori 77 Cabang Olahraga & 20 Petugas Monev</h2>
-              <p class="text-xs text-slate-500">Klik "Lihat Rapor & PDF" untuk melihat detail laporan E-Monev atau hubungi petugas penanggung jawab.</p>
+              <h2 class="font-bold text-[#111c2d] text-base">Direktori 77 Cabang Olahraga &amp; 20 Petugas Monev</h2>
+              <p class="text-xs text-stone-500">Klik "Rapor &amp; PDF" untuk melihat rincian laporan E-Monev atau hubungi petugas penanggung jawab.</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <input id="dir-search" type="text" value="${appState.searchQuery}" placeholder="Cari cabor / petugas..." class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-emerald-500 w-44 sm:w-56" />
-              <select id="dir-venue" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none">
-                ${venues.map(v => `<option value="${v}" ${v === appState.filterVenue ? "selected" : ""}>Venue: ${v}</option>`).join("")}
+              <label for="dir-search" class="sr-only">Cari cabor atau petugas</label>
+              <input id="dir-search" type="text" value="${escapeHtml(appState.searchQuery)}" placeholder="Cari cabor / petugas..." class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#9e1b24] w-44 sm:w-56" />
+              <label for="dir-venue" class="sr-only">Filter Venue</label>
+              <select id="dir-venue" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-none focus:border-[#9e1b24]">
+                ${venues.map(v => `<option value="${escapeHtml(v)}" ${v === appState.filterVenue ? "selected" : ""}>Venue: ${escapeHtml(v)}</option>`).join("")}
               </select>
-              <select id="dir-status" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none">
+              <label for="dir-status" class="sr-only">Filter Status</label>
+              <select id="dir-status" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-none focus:border-[#9e1b24]">
                 ${["Semua", "Prima", "Perlu Pembinaan", "Kritis", "Belum Monev"].map(s => `<option value="${s}" ${s === appState.filterStatus ? "selected" : ""}>Status: ${s}</option>`).join("")}
               </select>
-              <select id="dir-period" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none">
+              <label for="dir-period" class="sr-only">Filter Periode</label>
+              <select id="dir-period" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-none focus:border-[#9e1b24]">
                 <option value="Semua" ${appState.filterPeriod === "Semua" ? "selected" : ""}>Periode: Semua</option>
                 <option value="<=7" ${appState.filterPeriod === "<=7" ? "selected" : ""}>Minggu Ini (&le;7 hari)</option>
                 <option value=">7" ${appState.filterPeriod === ">7" ? "selected" : ""}>Terlewat (&gt;7 hari)</option>
@@ -1238,11 +1363,11 @@
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase tracking-wider text-[11px]">
+                  <tr class="bg-stone-100 border-b border-stone-200 text-stone-600 uppercase tracking-wider text-[11px]">
                     <th class="py-3 px-4">No</th>
                     <th class="py-3 px-4">Cabang Olahraga</th>
                     <th class="py-3 px-4">Area Venue (Surabaya)</th>
@@ -1253,65 +1378,84 @@
                     <th class="py-3 px-4 text-right">Aksi</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
-                  ${filtered.map((c, idx) => {
-                    const sum = getCaborSummary(c);
-                    const isMine = appState.role === "tim_monev" && c.officer === appState.selectedOfficer;
-                    return `
-                      <tr class="hover:bg-slate-50/80 transition ${isMine ? "bg-emerald-50/30" : ""}">
-                        <td class="py-3 px-4 font-medium text-slate-500">${idx + 1}</td>
-                        <td class="py-3 px-4">
-                          <div class="font-bold text-slate-900">${c.name}</div>
-                          <div class="text-[11px] text-slate-500">${c.putra + c.putri} Atlet (${c.putra} Pa / ${c.putri} Pi)</div>
-                        </td>
-                        <td class="py-3 px-4">
-                          <span class="${c.venue === "Belum Diisi" ? "text-rose-600 italic font-medium" : "text-slate-700"}">${c.venue}</span>
-                        </td>
-                        <td class="py-3 px-4">
-                          <div class="flex items-center gap-1.5">
-                            <span class="font-semibold text-slate-800">${c.officer}</span>
-                            ${isMine ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 text-[10px] font-bold">Tugas Anda</span>` : ""}
-                          </div>
-                        </td>
-                        <td class="py-3 px-4">
-                          <div class="flex items-center gap-2">
-                            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sum.band.badge}">
-                              ${sum.scores ? sum.scores.total + "% (" + sum.band.label + ")" : "Belum Monev"}
-                            </span>
-                          </div>
-                        </td>
-                        <td class="py-3 px-4 text-[11px]">
-                          ${sum.report ? formatAgeBadge(sum.report.date) : formatAgeBadge(null)}
-                        </td>
-                        <td class="py-3 px-4 text-slate-600">
-                          ${sum.report ? `${sum.report.targetEmas}E / ${sum.report.targetPerak}P / ${sum.report.targetPerunggu}Pr` : "-"}
-                        </td>
-                        <td class="py-3 px-4 text-right">
-                          <div class="inline-flex items-center gap-1.5">
-                            <button type="button" data-cid="${c.id}" class="btn-view-cabor px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-700 transition">Rapor & PDF</button>
-                            <button type="button" data-pic="${c.officer}" class="btn-contact-pic px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100 transition">Hubungi PIC</button>
-                          </div>
-                        </td>
-                      </tr>
-                    `;
-                  }).join("")}
-                </tbody>
+                <tbody id="dir-table-body" class="divide-y divide-stone-100"></tbody>
               </table>
             </div>
-            <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-500 flex justify-between items-center">
-              <span>Menampilkan ${filtered.length} dari ${appState.cabors.length} cabang olahraga</span>
-              <span>Kelompok Monev 1–20 sesuai berkas resmi</span>
+            <div class="px-4 py-3 bg-[#fafaf8] border-t border-stone-200 text-xs text-stone-500 flex flex-wrap justify-between items-center gap-2">
+              <span id="dir-count-label"></span>
+              <span>Kelompok Monev 1&ndash;20 sesuai berkas resmi KONI Sidoarjo</span>
             </div>
           </div>
         </div>
       `;
 
-      document.getElementById("dir-search").addEventListener("input", e => { appState.searchQuery = e.target.value; renderDirectory(); });
-      document.getElementById("dir-venue").addEventListener("change", e => { appState.filterVenue = e.target.value; renderDirectory(); });
-      document.getElementById("dir-status").addEventListener("change", e => { appState.filterStatus = e.target.value; renderDirectory(); });
-      document.getElementById("dir-period").addEventListener("change", e => { appState.filterPeriod = e.target.value; renderDirectory(); });
-      main.querySelectorAll(".btn-view-cabor").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.cid)));
-      main.querySelectorAll(".btn-contact-pic").forEach(b => b.addEventListener("click", () => openContactModal(b.dataset.pic)));
+      function renderDirectoryRows() {
+        const filtered = appState.cabors.filter(c => {
+          const q = appState.searchQuery.trim().toLowerCase();
+          const matchQ = !q || c.name.toLowerCase().includes(q) || c.officer.toLowerCase().includes(q) || c.venue.toLowerCase().includes(q);
+          const matchV = appState.filterVenue === "Semua" || c.venue === appState.filterVenue;
+          const sum = getCaborSummary(c);
+          const matchS = appState.filterStatus === "Semua" || sum.band.label === appState.filterStatus;
+          const days = sum.report ? getDaysSince(sum.report.date) : null;
+          let matchP = true;
+          if (appState.filterPeriod === "<=7") matchP = (days !== null && days <= 7);
+          else if (appState.filterPeriod === ">7") matchP = (days !== null && days > 7);
+          else if (appState.filterPeriod === "Belum") matchP = (days === null);
+          return matchQ && matchV && matchS && matchP;
+        });
+
+        const tbody = document.getElementById("dir-table-body");
+        if (!tbody) return;
+        tbody.innerHTML = filtered.length ? filtered.map((c, idx) => {
+          const sum = getCaborSummary(c);
+          const isMine = appState.role === "tim_monev" && c.officer === appState.selectedOfficer;
+          return `
+            <tr class="hover:bg-stone-50 transition ${isMine ? "bg-amber-50/40" : ""}">
+              <td class="py-3 px-4 font-medium text-stone-500 tabular-nums">${idx + 1}</td>
+              <td class="py-3 px-4">
+                <div class="font-bold text-[#111c2d]">${escapeHtml(c.name)}</div>
+                <div class="text-[11px] text-stone-500 tabular-nums">${c.putra + c.putri} Atlet (${c.putra} Pa / ${c.putri} Pi)</div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="${c.venue === "Belum Diisi" ? "text-[#9e1b24] italic font-medium" : "text-stone-700"}">${escapeHtml(c.venue)}</span>
+              </td>
+              <td class="py-3 px-4">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-semibold text-stone-800">${escapeHtml(c.officer)}</span>
+                  ${isMine ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200 text-[10px] font-bold">Tugas Anda</span>` : ""}
+                </div>
+              </td>
+              <td class="py-3 px-4">
+                <span class="px-2 py-0.5 rounded text-[11px] font-bold border tabular-nums ${sum.band.badge}">
+                  ${sum.scores ? sum.scores.total + "% (" + sum.band.label + ")" : "Belum Monev"}
+                </span>
+              </td>
+              <td class="py-3 px-4 text-[11px]">
+                ${sum.report ? formatAgeBadge(sum.report.date) : formatAgeBadge(null)}
+              </td>
+              <td class="py-3 px-4 text-stone-600 tabular-nums">
+                ${sum.report ? `${sum.report.targetEmas}E / ${sum.report.targetPerak}P / ${sum.report.targetPerunggu}Pr` : "-"}
+              </td>
+              <td class="py-3 px-4 text-right">
+                <div class="inline-flex items-center gap-1.5">
+                  <button type="button" data-cid="${escapeHtml(c.id)}" class="btn-view-cabor px-2.5 py-1 rounded bg-[#111c2d] text-white font-semibold hover:bg-[#1e2f4b] transition">Rapor &amp; PDF</button>
+                  <button type="button" data-pic="${escapeHtml(c.officer)}" class="btn-contact-pic px-2.5 py-1 rounded bg-stone-100 text-[#111c2d] border border-stone-300 font-semibold hover:bg-stone-200 transition">Hubungi PIC</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join("") : `<tr><td colspan="8" class="py-8 text-center text-stone-500 italic">Tidak ada cabang olahraga yang sesuai dengan filter.</td></tr>`;
+
+        document.getElementById("dir-count-label").textContent = `Menampilkan ${filtered.length} dari ${appState.cabors.length} cabang olahraga`;
+        tbody.querySelectorAll(".btn-view-cabor").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.cid)));
+        tbody.querySelectorAll(".btn-contact-pic").forEach(b => b.addEventListener("click", () => openContactModal(b.dataset.pic)));
+      }
+
+      renderDirectoryRows();
+      document.getElementById("dir-search").addEventListener("input", e => { appState.searchQuery = e.target.value; renderDirectoryRows(); });
+      document.getElementById("dir-venue").addEventListener("change", e => { appState.filterVenue = e.target.value; renderDirectoryRows(); });
+      document.getElementById("dir-status").addEventListener("change", e => { appState.filterStatus = e.target.value; renderDirectoryRows(); });
+      document.getElementById("dir-period").addEventListener("change", e => { appState.filterPeriod = e.target.value; renderDirectoryRows(); });
     }
 
     // =========================================================================
@@ -1347,95 +1491,96 @@
       main.innerHTML = `
         <form id="emonev-form" class="space-y-6 max-w-5xl mx-auto">
           <!-- Top Banner & Live Composite Score -->
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="bg-white rounded-xl p-5 border border-stone-200 border-l-4 border-l-[#9e1b24] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
-              <div class="flex items-center gap-2">
-                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 border border-blue-200">Formulir Resmi Puslatkab</span>
-                ${appState.role === "tim_monev" ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Petugas: ${appState.selectedOfficer}</span>` : ""}
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-stone-100 text-[#111c2d] border border-stone-200 uppercase tracking-wider">Formulir Resmi Puslatkab</span>
+                ${appState.role === "tim_monev" ? `<span class="px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-900 border border-amber-200">Petugas: ${escapeHtml(appState.selectedOfficer)}</span>` : ""}
               </div>
-              <h2 class="text-lg font-bold text-slate-900 mt-1.5">Input Laporan Monitoring & Evaluasi (E-Monev)</h2>
-              <p class="text-xs text-slate-500">Pilih cabor binaan, isi evaluasi lapangan, dan sahkan langsung dengan tanda tangan digital pelatih & petugas.</p>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold uppercase text-[#111c2d] mt-1.5">Input Laporan Monitoring &amp; Evaluasi (E-Monev)</h2>
+              <p class="text-xs text-stone-500">Pilih cabor binaan, isi evaluasi lapangan, dan sahkan langsung dengan tanda tangan digital pelatih &amp; petugas.</p>
             </div>
-            <div class="bg-slate-900 text-white rounded-xl px-4 py-3 flex items-center gap-4 shrink-0">
+            <div class="koni-track-bg text-white rounded-xl px-4 py-3 flex items-center gap-4 shrink-0 border border-[#1d2e4a]">
               <div>
-                <div class="text-[10px] uppercase tracking-wider text-slate-400">Skor Gabungan Otomatis</div>
-                <div id="live-score-total" class="text-2xl font-extrabold text-emerald-400">100%</div>
+                <div class="text-[10px] uppercase tracking-wider text-stone-300">Skor Gabungan Otomatis</div>
+                <div id="live-score-total" class="font-display text-3xl font-extrabold text-[#e8c663] tabular-nums">100%</div>
               </div>
-              <div class="text-[11px] text-slate-300 border-l border-slate-700 pl-3 space-y-0.5">
-                <div>Admin (30%): <strong id="live-score-admin">100%</strong></div>
-                <div>Observasi (70%): <strong id="live-score-obs">100%</strong></div>
+              <div class="text-[11px] text-stone-300 border-l border-white/15 pl-3 space-y-0.5 tabular-nums">
+                <div>Admin (30%): <strong id="live-score-admin" class="text-white">100%</strong></div>
+                <div>Observasi (70%): <strong id="live-score-obs" class="text-white">100%</strong></div>
               </div>
             </div>
           </div>
 
           <!-- BAGIAN I: IDENTITAS CABOR (Auto-fill) -->
-          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">I. IDENTITAS CABANG OLAHRAGA (AUTO-FILL MASTER DATA)</h3>
+          <section class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-[#111c2d] text-sm border-b border-stone-200 pb-2">I. IDENTITAS CABANG OLAHRAGA (AUTO-FILL MASTER DATA)</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Pilih Cabang Olahraga Binaan</label>
-                <select id="f-cabor" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-emerald-50/40 font-semibold text-slate-900 focus:outline-none focus:border-emerald-500">
-                  ${assignedCabors.map(c => `<option value="${c.id}" ${c.id === selectedCabor.id ? "selected" : ""}>${c.name} (${c.venue})</option>`).join("")}
+                <label for="f-cabor" class="block font-semibold text-stone-700 mb-1">Pilih Cabang Olahraga Binaan</label>
+                <select id="f-cabor" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-[#fafaf8] font-semibold text-[#111c2d] focus:outline-none focus:border-[#9e1b24]">
+                  ${assignedCabors.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === selectedCabor.id ? "selected" : ""}>${escapeHtml(c.name)} (${escapeHtml(c.venue)})</option>`).join("")}
                 </select>
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Tanggal Pelaksanaan Monev</label>
-                <input id="f-date" type="date" value="2026-12-10" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-500" />
+                <label for="f-date" class="block font-semibold text-stone-700 mb-1">Tanggal Pelaksanaan Monev</label>
+                <input id="f-date" type="date" value="${TODAY_ISO}" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Ketua Pengkab / Koordinator Cabor</label>
-                <input id="f-ketua" type="text" value="${selectedCabor.ketuaPengkab}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+                <label for="f-ketua" class="block font-semibold text-stone-700 mb-1">Ketua Pengkab / Koordinator Cabor</label>
+                <input id="f-ketua" type="text" value="${escapeHtml(selectedCabor.ketuaPengkab)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-stone-50 focus:outline-none focus:border-[#9e1b24]" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Nama Pelatih Kepala</label>
-                <input id="f-pelatih" type="text" value="${selectedCabor.pelatihKepala}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+                <label for="f-pelatih" class="block font-semibold text-stone-700 mb-1">Nama Pelatih Kepala</label>
+                <input id="f-pelatih" type="text" value="${escapeHtml(selectedCabor.pelatihKepala)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-stone-50 focus:outline-none focus:border-[#9e1b24]" />
               </div>
               <div class="grid grid-cols-3 gap-2">
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Jml Pelatih</label>
-                  <input id="f-jml-pelatih" type="number" value="${selectedCabor.jmlPelatih}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <label for="f-jml-pelatih" class="block font-semibold text-stone-700 mb-1">Jml Pelatih</label>
+                  <input id="f-jml-pelatih" type="number" min="0" value="${selectedCabor.jmlPelatih}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Atlet Putra</label>
-                  <input id="f-putra" type="number" value="${selectedCabor.putra}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <label for="f-putra" class="block font-semibold text-stone-700 mb-1">Atlet Putra</label>
+                  <input id="f-putra" type="number" min="0" value="${selectedCabor.putra}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Atlet Putri</label>
-                  <input id="f-putri" type="number" value="${selectedCabor.putri}" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <label for="f-putri" class="block font-semibold text-stone-700 mb-1">Atlet Putri</label>
+                  <input id="f-putri" type="number" min="0" value="${selectedCabor.putri}" class="w-full px-3 py-2 rounded-lg border border-stone-300" />
                 </div>
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Lokasi & Jadwal Latihan Rutin</label>
-                <input id="f-lokasi" type="text" value="${selectedCabor.lokasiLatihan} — ${selectedCabor.jadwalRutin}" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-slate-50" />
+                <label for="f-lokasi" class="block font-semibold text-stone-700 mb-1">Lokasi &amp; Jadwal Latihan Rutin</label>
+                <input id="f-lokasi" type="text" value="${escapeHtml(selectedCabor.lokasiLatihan)} — ${escapeHtml(selectedCabor.jadwalRutin)}" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-stone-50 focus:outline-none focus:border-[#9e1b24]" />
               </div>
             </div>
           </section>
 
           <!-- BAGIAN II: DATA KEHADIRAN & ADMINISTRASI LATIHAN -->
-          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">II. DATA KEHADIRAN & ADMINISTRASI LATIHAN (BOBOT 30%)</h3>
+          <section class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-[#111c2d] text-sm border-b border-stone-200 pb-2">II. DATA KEHADIRAN &amp; ADMINISTRASI LATIHAN (BOBOT 30%)</h3>
             <div class="space-y-3 text-xs">
               ${adminLabels.map((item, idx) => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
-                  <div class="md:col-span-5 font-semibold text-slate-800">${idx + 1}. ${item.name}</div>
+                <div class="p-3 rounded-lg bg-[#fafaf8] border border-stone-200 grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                  <div class="md:col-span-5 font-semibold text-[#111c2d]">${idx + 1}. ${item.name}</div>
                   <div class="md:col-span-4 flex flex-wrap gap-2">
                     <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="admin-${idx}" value="2" checked class="admin-radio text-emerald-600" />
+                      <input type="radio" name="admin-${idx}" value="2" checked class="admin-radio accent-emerald-700" />
                       <span>${item.opts[0]}</span>
                     </label>
                     ${item.opts[1] ? `
                       <label class="inline-flex items-center gap-1 cursor-pointer">
-                        <input type="radio" name="admin-${idx}" value="1" class="admin-radio text-amber-500" />
+                        <input type="radio" name="admin-${idx}" value="1" class="admin-radio accent-amber-600" />
                         <span>${item.opts[1]}</span>
                       </label>
                     ` : ""}
                     <label class="inline-flex items-center gap-1 cursor-pointer">
-                      <input type="radio" name="admin-${idx}" value="0" class="admin-radio text-rose-600" />
+                      <input type="radio" name="admin-${idx}" value="0" class="admin-radio accent-[#9e1b24]" />
                       <span>${item.opts[2]}</span>
                     </label>
                   </div>
                   <div class="md:col-span-3">
-                    <input type="text" id="admin-note-${idx}" placeholder="Keterangan / Bukti Fisik..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+                    <label for="admin-note-${idx}" class="sr-only">Keterangan administrasi ${idx + 1}</label>
+                    <input type="text" id="admin-note-${idx}" placeholder="Keterangan / Bukti Fisik..." class="w-full px-2.5 py-1.5 rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-[#9e1b24]" />
                   </div>
                 </div>
               `).join("")}
@@ -1443,28 +1588,28 @@
           </section>
 
           <!-- BAGIAN III: EVALUASI PELAKSANAAN LATIHAN -->
-          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h3 class="font-bold text-slate-900 text-sm">III. EVALUASI PELAKSANAAN LATIHAN / OBSERVASI (BOBOT 70%)</h3>
-              <span class="text-[11px] text-slate-500">Skor: 1 = Kurang | 2 = Cukup | 3 = Baik | 4 = Sangat Baik</span>
+          <section class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+              <h3 class="font-bold text-[#111c2d] text-sm">III. EVALUASI PELAKSANAAN LATIHAN / OBSERVASI (BOBOT 70%)</h3>
+              <span class="text-[11px] text-stone-500">Skor: 1 = Kurang | 2 = Cukup | 3 = Baik | 4 = Sangat Baik</span>
             </div>
             <div class="space-y-2.5 text-xs">
               ${obsLabels.map((label, idx) => `
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div class="font-medium text-slate-800 flex-1">${idx + 1}. ${label}</div>
+                <div class="p-3 rounded-lg bg-[#fafaf8] border border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div class="font-medium text-[#111c2d] flex-1">${idx + 1}. ${label}</div>
                   <div class="flex items-center gap-3 shrink-0">
                     ${idx === 0 ? `
-                      <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-slate-300">
-                        <span class="text-[11px] text-slate-500">Hadir:</span>
-                        <input id="f-hadir" type="number" value="${selectedCabor.putra + selectedCabor.putri - 1}" class="w-10 text-center font-bold focus:outline-none" />
-                        <span class="text-slate-400">/ ${selectedCabor.putra + selectedCabor.putri}</span>
+                      <div class="flex items-center gap-1 bg-white px-2 py-1 rounded-lg border border-stone-300">
+                        <label for="f-hadir" class="text-[11px] text-stone-500">Hadir:</label>
+                        <input id="f-hadir" type="number" min="0" value="${selectedCabor.putra + selectedCabor.putri - 1}" class="w-10 text-center font-bold focus:outline-none tabular-nums" />
+                        <span class="text-stone-400 tabular-nums">/ ${selectedCabor.putra + selectedCabor.putri}</span>
                       </div>
                     ` : ""}
                     <div class="flex items-center gap-1.5">
                       ${[1, 2, 3, 4].map(val => `
                         <label class="cursor-pointer">
                           <input type="radio" name="obs-${idx}" value="${val}" ${val === 4 ? "checked" : ""} class="obs-radio sr-only peer" />
-                          <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-slate-300 bg-white font-bold text-slate-600 peer-checked:bg-emerald-600 peer-checked:text-white peer-checked:border-emerald-600 transition">${val}</span>
+                          <span class="inline-flex w-8 h-8 items-center justify-center rounded-lg border border-stone-300 bg-white font-bold text-stone-600 peer-checked:bg-[#111c2d] peer-checked:text-white peer-checked:border-[#111c2d] transition tabular-nums">${val}</span>
                         </label>
                       `).join("")}
                     </div>
@@ -1472,19 +1617,19 @@
                 </div>
               `).join("")}
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Catatan Umum Observasi Tim Monev</label>
-                <input id="f-obs-note" type="text" placeholder="Contoh: Intensitas latihan baik, perlu perbaikan pemanasan..." class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label for="f-obs-note" class="block font-semibold text-stone-700 mb-1">Catatan Umum Observasi Tim Monev</label>
+                <input id="f-obs-note" type="text" placeholder="Contoh: Intensitas latihan baik, perlu perbaikan pemanasan..." class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
               </div>
             </div>
           </section>
 
           <!-- BAGIAN IV: PERKEMBANGAN PRESTASI & TARGET -->
-          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">IV. PERKEMBANGAN PRESTASI & TARGET</h3>
+          <section class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-[#111c2d] text-sm border-b border-stone-200 pb-2">IV. PERKEMBANGAN PRESTASI &amp; TARGET</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">1. Tahap Periodisasi Saat Ini</label>
-                <select id="f-periodisasi" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                <label for="f-periodisasi" class="block font-semibold text-stone-700 mb-1">1. Tahap Periodisasi Saat Ini</label>
+                <select id="f-periodisasi" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-[#9e1b24]">
                   <option>Persiapan Umum</option>
                   <option selected>Persiapan Khusus</option>
                   <option>Pra-Kompetisi</option>
@@ -1492,49 +1637,49 @@
                 </select>
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">4. Progres Kesiapan Atlet Menuju Target (%)</label>
-                <input id="f-progres-manual" type="number" min="0" max="100" value="85" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label for="f-progres-manual" class="block font-semibold text-stone-700 mb-1">4. Progres Kesiapan Atlet Menuju Target (%)</label>
+                <input id="f-progres-manual" type="number" min="0" max="100" value="85" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">2. Nama Event Try-Out / Kejuaraan Terakhir</label>
-                <input id="f-tryout-event" type="text" placeholder="Contoh: Kejurprov Jatim Nov 2026" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label for="f-tryout-event" class="block font-semibold text-stone-700 mb-1">2. Nama Event Try-Out / Kejuaraan Terakhir</label>
+                <input id="f-tryout-event" type="text" placeholder="Contoh: Kejurprov Jatim Nov 2026" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">Capaian Hasil / Medali Try-Out</label>
-                <input id="f-tryout-result" type="text" placeholder="Contoh: 2 Emas, 1 Perak" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                <label for="f-tryout-result" class="block font-semibold text-stone-700 mb-1">Capaian Hasil / Medali Try-Out</label>
+                <input id="f-tryout-result" type="text" placeholder="Contoh: 2 Emas, 1 Perak" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
               </div>
               <div class="md:col-span-2 grid grid-cols-3 gap-3">
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Target Emas (Porprov)</label>
-                  <input id="f-emas" type="number" min="0" value="3" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <label for="f-emas" class="block font-semibold text-stone-700 mb-1">Target Emas (Porprov)</label>
+                  <input id="f-emas" type="number" min="0" value="3" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Target Perak</label>
-                  <input id="f-perak" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <label for="f-perak" class="block font-semibold text-stone-700 mb-1">Target Perak</label>
+                  <input id="f-perak" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Target Perunggu</label>
-                  <input id="f-perunggu" type="number" min="0" value="3" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <label for="f-perunggu" class="block font-semibold text-stone-700 mb-1">Target Perunggu</label>
+                  <input id="f-perunggu" type="number" min="0" value="3" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
                 </div>
               </div>
             </div>
           </section>
 
           <!-- BAGIAN V: KENDALA, KEBUTUHAN MENDESAK & REKOMENDASI -->
-          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
-              <h3 class="font-bold text-slate-900 text-sm">V. KENDALA, KEBUTUHAN MENDESAK & REKOMENDASI</h3>
-              <span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md font-medium">Otomatis membuat Tiket Bapel jika kendala diisi</span>
+          <section class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 pb-2">
+              <h3 class="font-bold text-[#111c2d] text-sm">V. KENDALA, KEBUTUHAN MENDESAK &amp; REKOMENDASI</h3>
+              <span class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded font-medium">Otomatis membuat Tiket Bapel jika kendala diisi</span>
             </div>
             <div class="space-y-3 text-xs">
               <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
                 <div class="md:col-span-2">
-                  <label class="block font-semibold text-slate-700 mb-1">1. Kendala Utama yang Dihadapi Cabor</label>
-                  <textarea id="f-kendala" rows="2" placeholder="Teknis, Non-Teknis, Cedera Atlet, Peralatan, dll. (Kosongkan jika lancar)" class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                  <label for="f-kendala" class="block font-semibold text-stone-700 mb-1">1. Kendala Utama yang Dihadapi Cabor</label>
+                  <textarea id="f-kendala" rows="2" placeholder="Teknis, Non-Teknis, Cedera Atlet, Peralatan, dll. (Kosongkan jika lancar)" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]"></textarea>
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Tingkat Urgensi Tiket Bapel</label>
-                  <select id="f-urgensi" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-semibold">
+                  <label for="f-urgensi" class="block font-semibold text-stone-700 mb-1">Tingkat Urgensi Tiket Bapel</label>
+                  <select id="f-urgensi" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white font-semibold focus:outline-none focus:border-[#9e1b24]">
                     <option value="Hijau">Hijau (Rutin / Info)</option>
                     <option value="Kuning" selected>Kuning (Menghambat - SLA 2x24 Jam)</option>
                     <option value="Merah">Merah (Kritis / Darurat - SLA 1x24 Jam)</option>
@@ -1542,55 +1687,55 @@
                 </div>
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">2. Kebutuhan Mendesak yang Diperlukan</label>
-                <textarea id="f-kebutuhan" rows="2" placeholder="Contoh: Kunjungan fisioterapis, perbaikan alat, surat dispensasi..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                <label for="f-kebutuhan" class="block font-semibold text-stone-700 mb-1">2. Kebutuhan Mendesak yang Diperlukan</label>
+                <textarea id="f-kebutuhan" rows="2" placeholder="Contoh: Kunjungan fisioterapis, perbaikan alat, surat dispensasi..." class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]"></textarea>
               </div>
               <div>
-                <label class="block font-semibold text-slate-700 mb-1">3. Rekomendasi / Tindak Lanjut Tim Monev KONI / Binpres</label>
-                <textarea id="f-rekomendasi" rows="2" placeholder="Saran tindak lanjut langsung dari petugas Monev..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                <label for="f-rekomendasi" class="block font-semibold text-stone-700 mb-1">3. Rekomendasi / Tindak Lanjut Tim Monev KONI / Binpres</label>
+                <textarea id="f-rekomendasi" rows="2" placeholder="Saran tindak lanjut langsung dari petugas Monev..." class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]"></textarea>
               </div>
-              <div class="pt-2 border-t border-slate-100">
-                <label class="block font-semibold text-slate-700 mb-1">4. Foto Bukti Lapangan (Opsional — Kompresi Otomatis)</label>
+              <div class="pt-2 border-t border-stone-100">
+                <label for="f-photo-input" class="block font-semibold text-stone-700 mb-1">4. Foto Bukti Lapangan (Opsional &mdash; Kompresi Otomatis)</label>
                 <div class="flex flex-wrap items-center gap-3">
-                  <input id="f-photo-input" type="file" accept="image/*" capture="environment" class="text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-slate-900 file:text-white hover:file:bg-slate-700" />
-                  <button type="button" id="f-photo-clear" class="hidden text-rose-600 font-semibold hover:underline">Hapus Foto</button>
+                  <input id="f-photo-input" type="file" accept="image/*" capture="environment" class="text-xs text-stone-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-[#111c2d] file:text-white hover:file:bg-[#1e2f4b]" />
+                  <button type="button" id="f-photo-clear" class="hidden text-[#9e1b24] font-semibold hover:underline">Hapus Foto</button>
                 </div>
                 <div id="f-photo-preview-wrap" class="hidden mt-2">
-                  <img id="f-photo-preview" src="" alt="Preview Foto Bukti" class="h-28 rounded-xl border border-slate-300 object-cover" />
+                  <img id="f-photo-preview" alt="Preview Foto Bukti" class="h-28 rounded-lg border border-stone-300 object-cover" />
                 </div>
               </div>
             </div>
           </section>
 
           <!-- BAGIAN VI: PENGESAHAN ON-THE-SPOT (2 SIGNATURE PADS) -->
-          <section class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
-            <h3 class="font-bold text-slate-900 text-sm border-b border-slate-100 pb-2">VI. PENGESAHAN ON-THE-SPOT (TANDA TANGAN DIGITAL DI LOKASI)</h3>
+          <section class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm space-y-4">
+            <h3 class="font-bold text-[#111c2d] text-sm border-b border-stone-200 pb-2">VI. PENGESAHAN ON-THE-SPOT (TANDA TANGAN DIGITAL DI LOKASI)</h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs">
               <div>
                 <div class="flex items-center justify-between mb-1.5">
-                  <span class="font-semibold text-slate-700">Mengetahui, Pelatih Kepala / Pengurus Cabor</span>
-                  <button type="button" id="clear-sig-1" class="text-rose-600 hover:underline font-semibold">Hapus TTD</button>
+                  <span class="font-semibold text-stone-700">Mengetahui, Pelatih Kepala / Pengurus Cabor</span>
+                  <button type="button" id="clear-sig-1" class="text-[#9e1b24] hover:underline font-semibold">Hapus TTD</button>
                 </div>
-                <canvas id="sig-pad-1" width="380" height="130" class="sig-canvas w-full h-32 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50"></canvas>
+                <canvas id="sig-pad-1" width="380" height="130" class="sig-canvas w-full h-32 rounded-lg border-2 border-dashed border-stone-300 bg-[#fafaf8]"></canvas>
               </div>
               <div>
                 <div class="flex items-center justify-between mb-1.5">
-                  <span class="font-semibold text-slate-700">Petugas Tim Monev (${selectedCabor.officer})</span>
-                  <button type="button" id="clear-sig-2" class="text-rose-600 hover:underline font-semibold">Hapus TTD</button>
+                  <span class="font-semibold text-stone-700">Petugas Tim Monev (${escapeHtml(selectedCabor.officer)})</span>
+                  <button type="button" id="clear-sig-2" class="text-[#9e1b24] hover:underline font-semibold">Hapus TTD</button>
                 </div>
-                <canvas id="sig-pad-2" width="380" height="130" class="sig-canvas w-full h-32 rounded-xl border-2 border-dashed border-slate-300 bg-slate-50"></canvas>
+                <canvas id="sig-pad-2" width="380" height="130" class="sig-canvas w-full h-32 rounded-lg border-2 border-dashed border-stone-300 bg-[#fafaf8]"></canvas>
               </div>
             </div>
           </section>
 
           <!-- Submit Actions -->
-          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
-            <div class="text-xs text-slate-600">
-              Status koneksi saat ini: <strong class="${appState.isOffline ? "text-amber-600" : "text-emerald-600"}">${appState.isOffline ? "OFFLINE (Laporan akan masuk antrean lokal)" : "ONLINE (Langsung masuk Dashboard KONI & Bapel)"}</strong>
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-xl border border-stone-200 shadow-sm">
+            <div class="text-xs text-stone-600">
+              Status koneksi saat ini: <strong class="${appState.isOffline ? "text-amber-700" : "text-emerald-700"}">${appState.isOffline ? "OFFLINE (Laporan akan masuk antrean lokal)" : "ONLINE (Langsung masuk Dashboard KONI & Bapel)"}</strong>
             </div>
-            <button type="submit" class="px-6 py-2.5 rounded-xl ${appState.isOffline ? "bg-amber-500 hover:bg-amber-400 text-slate-950" : "bg-emerald-600 hover:bg-emerald-500 text-white"} font-bold text-sm shadow-sm transition inline-flex items-center gap-2">
+            <button type="submit" class="px-6 py-2.5 rounded-lg ${appState.isOffline ? "bg-amber-500 hover:bg-amber-400 text-stone-950" : "bg-[#9e1b24] hover:bg-[#7b131b] text-white"} font-bold text-sm shadow-sm transition inline-flex items-center gap-2">
               <i data-lucide="${appState.isOffline ? "hard-drive-download" : "send"}" class="w-4 h-4"></i>
-              <span>${appState.isOffline ? "Simpan ke Antrean Offline" : "Sahkan & Kirim Laporan Monev"}</span>
+              <span>${appState.isOffline ? "Simpan ke Antrean Offline" : "Sahkan &amp; Kirim Laporan Monev"}</span>
             </button>
           </div>
         </form>
@@ -1617,7 +1762,7 @@
         document.getElementById("live-score-obs").textContent = res.obsPct + "%";
         const totEl = document.getElementById("live-score-total");
         totEl.textContent = res.total + "%";
-        totEl.className = "text-2xl font-extrabold " + (res.total >= 80 ? "text-emerald-400" : res.total >= 60 ? "text-amber-400" : "text-rose-400");
+        totEl.className = "font-display text-3xl font-extrabold tabular-nums " + (res.total >= 80 ? "text-emerald-400" : res.total >= 60 ? "text-[#e8c663]" : "text-rose-400");
       }
 
       document.querySelectorAll(".admin-radio, .obs-radio").forEach(r => r.addEventListener("change", updateLiveScore));
@@ -1655,7 +1800,7 @@
       photoClear.addEventListener("click", () => {
         compressedPhotoData = "";
         photoInput.value = "";
-        photoImg.src = "";
+        photoImg.removeAttribute("src");
         photoWrap.classList.add("hidden");
         photoClear.classList.add("hidden");
       });
@@ -1821,15 +1966,16 @@
       const main = document.getElementById("app-content");
       main.innerHTML = `
         <div class="space-y-4">
-          <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-white rounded-xl p-4 border border-stone-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="font-bold text-slate-900 text-base">Manajemen Tiket Kendala & SLA Bapel</h2>
-              <p class="text-xs text-slate-500">
+              <h2 class="font-bold text-[#111c2d] text-base">Manajemen Tiket Kendala &amp; SLA Bapel</h2>
+              <p class="text-xs text-stone-500">
                 ${canExecute ? "Anda dapat memproses, mengubah status, dan mencatat solusi tiket." : canGuide ? "Mode Ketua KONI: Anda dapat memberikan arahan strategis pada tiket kendala." : "Pantau status penyelesaian kendala cabor."}
               </p>
             </div>
             <div class="flex items-center gap-2">
-              <select id="tkt-filter" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white">
+              <label for="tkt-filter" class="sr-only">Filter Urgensi Tiket</label>
+              <select id="tkt-filter" class="px-3 py-1.5 rounded-lg border border-stone-300 text-xs bg-white focus:outline-none focus:border-[#9e1b24]">
                 ${["Semua", "Merah", "Kuning", "Hijau"].map(u => `<option value="${u}" ${u === appState.filterTicketUrgency ? "selected" : ""}>Urgensi: ${u}</option>`).join("")}
               </select>
             </div>
@@ -1837,48 +1983,48 @@
 
           <div class="space-y-3">
             ${filtered.map(t => `
-              <div class="bg-white rounded-2xl p-4 border ${t.urgensi === "Merah" ? "border-rose-200" : t.urgensi === "Kuning" ? "border-amber-200" : "border-slate-200"} shadow-sm space-y-3">
+              <div class="bg-white rounded-xl p-4 border border-stone-200 border-l-4 ${t.urgensi === "Merah" ? "border-l-[#9e1b24]" : t.urgensi === "Kuning" ? "border-l-amber-500" : "border-l-emerald-600"} shadow-sm space-y-3">
                 <div class="flex flex-wrap items-start justify-between gap-2">
                   <div class="space-y-1">
                     <div class="flex items-center gap-2 flex-wrap">
-                      <span class="text-[11px] font-mono font-bold text-slate-500">${t.id}</span>
-                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.urgensi === "Merah" ? "bg-rose-600 text-white" : t.urgensi === "Kuning" ? "bg-amber-500 text-slate-950" : "bg-emerald-100 text-emerald-800"}">${t.urgensi}</span>
-                      <span class="font-bold text-sm text-slate-900">${t.caborName}</span>
-                      <span class="text-xs text-slate-500">&bull; PIC Monev: ${t.officer} &bull; ${t.tanggal}</span>
+                      <span class="text-[11px] font-mono-code font-bold text-stone-500">${escapeHtml(t.id)}</span>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${t.urgensi === "Merah" ? "bg-[#9e1b24] text-white" : t.urgensi === "Kuning" ? "bg-amber-400 text-stone-950" : "bg-emerald-100 text-emerald-800"}">${escapeHtml(t.urgensi)}</span>
+                      <span class="font-bold text-sm text-[#111c2d]">${escapeHtml(t.caborName)}</span>
+                      <span class="text-xs text-stone-500">&bull; PIC Monev: ${escapeHtml(t.officer)} &bull; ${escapeHtml(t.tanggal)}</span>
                     </div>
-                    <h4 class="font-semibold text-slate-800 text-sm">${t.judul}</h4>
-                    <p class="text-xs text-slate-600">${t.deskripsi}</p>
+                    <h4 class="font-semibold text-[#111c2d] text-sm">${escapeHtml(t.judul)}</h4>
+                    <p class="text-xs text-stone-600">${escapeHtml(t.deskripsi)}</p>
                   </div>
                   <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${t.status === "Selesai" ? "bg-emerald-100 text-emerald-800" : t.status === "Diproses" ? "bg-blue-100 text-blue-800" : "bg-slate-100 text-slate-700"}">${t.status}</span>
+                    <span class="px-2.5 py-1 rounded text-xs font-bold ${t.status === "Selesai" ? "bg-emerald-100 text-emerald-800" : t.status === "Diproses" ? "bg-sky-100 text-sky-800" : "bg-stone-100 text-stone-700"}">${escapeHtml(t.status)}</span>
                   </div>
                 </div>
 
                 ${t.arahanKoni ? `
-                  <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900">
-                    <strong>Arahan Pimpinan:</strong> ${t.arahanKoni}
+                  <div class="p-2.5 rounded-lg bg-stone-100 border border-stone-200 text-xs text-[#111c2d]">
+                    <strong>Arahan Pimpinan:</strong> ${escapeHtml(t.arahanKoni)}
                   </div>
                 ` : ""}
                 ${t.catatanTindakLanjut ? `
-                  <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
-                    <strong>Tindak Lanjut Bapel (${t.bidang}):</strong> ${t.catatanTindakLanjut}
+                  <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900">
+                    <strong>Tindak Lanjut Bapel (${escapeHtml(t.bidang)}):</strong> ${escapeHtml(t.catatanTindakLanjut)}
                   </div>
                 ` : ""}
 
                 ${(canExecute || canGuide) ? `
-                  <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-2">
+                  <div class="pt-2 border-t border-stone-100 flex flex-wrap items-center gap-2">
                     ${canGuide ? `
-                      <input type="text" data-arahan="${t.id}" value="${t.arahanKoni}" placeholder="Tulis arahan Ketua KONI/Bapel..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
-                      <button type="button" data-save-arahan="${t.id}" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-500">Simpan Arahan</button>
+                      <input type="text" data-arahan="${escapeHtml(t.id)}" value="${escapeHtml(t.arahanKoni)}" placeholder="Tulis arahan Ketua KONI/Bapel..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#111c2d]" />
+                      <button type="button" data-save-arahan="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-[#111c2d] text-white text-xs font-semibold hover:bg-[#1e2f4b]">Simpan Arahan</button>
                     ` : ""}
                     ${canExecute ? `
-                      <select data-tkt-status="${t.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold bg-slate-50">
+                      <select data-tkt-status="${escapeHtml(t.id)}" class="px-2.5 py-1.5 rounded-lg border border-stone-300 text-xs font-semibold bg-[#fafaf8]">
                         <option value="Menunggu" ${t.status === "Menunggu" ? "selected" : ""}>Menunggu</option>
                         <option value="Diproses" ${t.status === "Diproses" ? "selected" : ""}>Diproses</option>
                         <option value="Selesai" ${t.status === "Selesai" ? "selected" : ""}>Selesai</option>
                       </select>
-                      <input type="text" data-solusi="${t.id}" value="${t.catatanTindakLanjut}" placeholder="Catatan penyelesaian bidang..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-slate-300 text-xs" />
-                      <button type="button" data-save-tkt="${t.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-500">Update Tiket</button>
+                      <input type="text" data-solusi="${escapeHtml(t.id)}" value="${escapeHtml(t.catatanTindakLanjut)}" placeholder="Catatan penyelesaian bidang..." class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg border border-stone-300 text-xs focus:outline-none focus:border-[#9e1b24]" />
+                      <button type="button" data-save-tkt="${escapeHtml(t.id)}" class="px-3 py-1.5 rounded-lg bg-[#9e1b24] text-white text-xs font-semibold hover:bg-[#7b131b]">Update Tiket</button>
                     ` : ""}
                   </div>
                 ` : ""}
@@ -1937,30 +2083,30 @@
       const main = document.getElementById("app-content");
       main.innerHTML = `
         <div class="max-w-4xl mx-auto space-y-6">
-          <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div class="bg-white rounded-xl p-5 border border-stone-200 border-l-4 border-l-[#9e1b24] shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600">Portal Cabor Puslatkab 2027</span>
-              <h2 class="text-xl font-bold text-slate-900 mt-0.5">${cabor.name}</h2>
-              <p class="text-xs text-slate-500">Area Venue: <strong>${cabor.venue}</strong> &bull; Petugas Monev: <strong>${cabor.officer}</strong></p>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#9e1b24]">Portal Cabor Puslatkab 2027</span>
+              <h2 class="font-display text-2xl font-extrabold uppercase text-[#111c2d] mt-0.5">${escapeHtml(cabor.name)}</h2>
+              <p class="text-xs text-stone-500">Area Venue: <strong>${escapeHtml(cabor.venue)}</strong> &bull; Petugas Monev: <strong>${escapeHtml(cabor.officer)}</strong></p>
             </div>
             <div class="flex items-center gap-2">
-              <button id="btn-cabor-rapor" type="button" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">Lihat Rapor Monev</button>
-              <button id="btn-cabor-contact" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100">Hubungi Monev</button>
+              <button id="btn-cabor-rapor" type="button" class="px-3.5 py-2 rounded-lg bg-[#111c2d] text-white text-xs font-semibold hover:bg-[#1e2f4b] transition">Lihat Rapor Monev</button>
+              <button id="btn-cabor-contact" type="button" class="px-3.5 py-2 rounded-lg bg-stone-100 text-[#111c2d] border border-stone-300 text-xs font-semibold hover:bg-stone-200 transition">Hubungi Monev</button>
             </div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm">
-              <h3 class="font-bold text-slate-900 text-sm mb-3">Kirim Laporan Kendala Harian ke Bapel</h3>
+            <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm">
+              <h3 class="font-bold text-[#111c2d] text-sm mb-3">Kirim Laporan Kendala Harian ke Bapel</h3>
               <form id="cabor-issue-form" class="space-y-3 text-xs">
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Judul Kendala</label>
-                  <input id="c-judul" required type="text" placeholder="Contoh: Matras latihan rusak / Atlet cedera engkel" class="w-full px-3 py-2 rounded-xl border border-slate-300" />
+                  <label for="c-judul" class="block font-semibold text-stone-700 mb-1">Judul Kendala</label>
+                  <input id="c-judul" required type="text" placeholder="Contoh: Matras latihan rusak / Atlet cedera engkel" class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]" />
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                   <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Kategori</label>
-                    <select id="c-kat" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                    <label for="c-kat" class="block font-semibold text-stone-700 mb-1">Kategori</label>
+                    <select id="c-kat" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-[#9e1b24]">
                       <option>Cedera/Medis</option>
                       <option>Alat Latihan</option>
                       <option>Venue/Jadwal</option>
@@ -1968,8 +2114,8 @@
                     </select>
                   </div>
                   <div>
-                    <label class="block font-semibold text-slate-700 mb-1">Urgensi</label>
-                    <select id="c-urg" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white">
+                    <label for="c-urg" class="block font-semibold text-stone-700 mb-1">Urgensi</label>
+                    <select id="c-urg" class="w-full px-3 py-2 rounded-lg border border-stone-300 bg-white focus:outline-none focus:border-[#9e1b24]">
                       <option value="Merah">Merah (Darurat)</option>
                       <option value="Kuning" selected>Kuning (Menghambat)</option>
                       <option value="Hijau">Hijau (Rutin)</option>
@@ -1977,29 +2123,29 @@
                   </div>
                 </div>
                 <div>
-                  <label class="block font-semibold text-slate-700 mb-1">Deskripsi & Bantuan yang Dibutuhkan</label>
-                  <textarea id="c-desc" required rows="3" placeholder="Jelaskan detail kendala di lapangan..." class="w-full px-3 py-2 rounded-xl border border-slate-300"></textarea>
+                  <label for="c-desc" class="block font-semibold text-stone-700 mb-1">Deskripsi &amp; Bantuan yang Dibutuhkan</label>
+                  <textarea id="c-desc" required rows="3" placeholder="Jelaskan detail kendala di lapangan..." class="w-full px-3 py-2 rounded-lg border border-stone-300 focus:outline-none focus:border-[#9e1b24]"></textarea>
                 </div>
-                <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition">Kirim Kendala ke Bapel</button>
+                <button type="submit" class="w-full py-2.5 rounded-lg bg-[#9e1b24] hover:bg-[#7b131b] text-white font-bold transition">Kirim Kendala ke Bapel</button>
               </form>
             </div>
 
-            <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3">
-              <h3 class="font-bold text-slate-900 text-sm">Status Skor & Tiket Kendala ${cabor.name}</h3>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
-                <span class="text-xs text-slate-600">Skor Kesiapan Terakhir:</span>
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "% (" + sum.band.label + ")" : "Belum Ada Laporan"}</span>
+            <div class="bg-white rounded-xl p-5 border border-stone-200 shadow-sm space-y-3">
+              <h3 class="font-bold text-[#111c2d] text-sm">Status Skor &amp; Tiket Kendala ${escapeHtml(cabor.name)}</h3>
+              <div class="p-3 rounded-lg bg-[#fafaf8] border border-stone-200 flex items-center justify-between">
+                <span class="text-xs text-stone-600">Skor Kesiapan Terakhir:</span>
+                <span class="px-2.5 py-1 rounded text-xs font-bold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "% (" + sum.band.label + ")" : "Belum Ada Laporan"}</span>
               </div>
               <div class="space-y-2 max-h-60 overflow-y-auto">
                 ${caborTickets.length ? caborTickets.map(t => `
-                  <div class="p-3 rounded-xl border border-slate-200 text-xs">
-                    <div class="flex items-center justify-between">
-                      <span class="font-bold text-slate-800">${t.judul}</span>
-                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100">${t.status}</span>
+                  <div class="p-3 rounded-lg border border-stone-200 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-[#111c2d]">${escapeHtml(t.judul)}</span>
+                      <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-stone-100 text-stone-700">${escapeHtml(t.status)}</span>
                     </div>
-                    <p class="text-slate-500 mt-1">${t.catatanTindakLanjut || "Menunggu tindak lanjut Bapel..."}</p>
+                    <p class="text-stone-500 mt-1">${escapeHtml(t.catatanTindakLanjut || "Menunggu tindak lanjut Bapel...")}</p>
                   </div>
-                `).join("") : `<p class="text-xs text-slate-500 italic">Belum ada tiket kendala aktif untuk cabor ini.</p>`}
+                `).join("") : `<p class="text-xs text-stone-500 italic">Belum ada tiket kendala aktif untuk cabor ini.</p>`}
               </div>
             </div>
           </div>
@@ -2049,21 +2195,24 @@
       const main = document.getElementById("app-content");
       main.innerHTML = `
         <div class="space-y-6">
-          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h3 class="font-bold text-amber-900 text-sm">Kelengkapan Data Venue Kelompok 19 & 20</h3>
-              <p class="text-xs text-amber-800 mt-0.5">Terdapat ${missingVenueCabors.length} cabor (OWS, Sky Air, OWF, Rugby, Balap Sepeda) yang area venue-nya kosong di berkas lampiran. Lengkapi langsung di bawah ini.</p>
+              <h3 class="font-bold text-amber-900 text-sm">Kelengkapan Data Venue Kelompok 19 &amp; 20</h3>
+              <p class="text-xs text-amber-800 mt-0.5">Terdapat ${missingVenueCabors.length} cabor (OWS, Ski Air, OWF, Rugby, Balap Sepeda) yang area venue-nya belum dilengkapi. Perbarui langsung di bawah ini.</p>
             </div>
           </div>
 
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
-              <h2 class="font-bold text-slate-900 text-sm">Editor Master Data 77 Cabor</h2>
-              <button id="btn-reset-demo" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-semibold hover:bg-rose-100">Reset Data Demo</button>
+          <div class="bg-white rounded-xl border border-stone-200 shadow-sm overflow-hidden">
+            <div class="p-4 border-b border-stone-200 flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-bold text-[#111c2d] text-sm">Editor Master Data 77 Cabor</h2>
+              <div class="flex items-center gap-2">
+                <button id="btn-open-gas-cfg" type="button" class="px-3 py-1.5 rounded-lg border border-stone-300 bg-white text-[#111c2d] text-xs font-semibold hover:bg-stone-100">Sinkronisasi &amp; Ekspor</button>
+                <button id="btn-reset-demo" type="button" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-[#9e1b24] text-xs font-semibold hover:bg-rose-100">Reset Data Demo</button>
+              </div>
             </div>
             <div class="overflow-x-auto max-h-[520px]">
               <table class="w-full text-left border-collapse text-xs">
-                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-slate-600">
+                <thead class="sticky top-0 bg-stone-100 border-b border-stone-200 text-stone-600">
                   <tr>
                     <th class="py-2.5 px-4">ID</th>
                     <th class="py-2.5 px-4">Cabor</th>
@@ -2072,17 +2221,17 @@
                     <th class="py-2.5 px-4 text-right">Simpan</th>
                   </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-stone-100">
                   ${appState.cabors.map(c => `
                     <tr class="${c.venue === "Belum Diisi" ? "bg-amber-50/40" : ""}">
-                      <td class="py-2 px-4 font-mono text-slate-500">${c.id}</td>
-                      <td class="py-2 px-4 font-bold text-slate-800">${c.name}</td>
-                      <td class="py-2 px-4 text-slate-600">${c.officer}</td>
+                      <td class="py-2 px-4 font-mono-code text-stone-500">${escapeHtml(c.id)}</td>
+                      <td class="py-2 px-4 font-bold text-[#111c2d]">${escapeHtml(c.name)}</td>
+                      <td class="py-2 px-4 text-stone-600">${escapeHtml(c.officer)}</td>
                       <td class="py-2 px-4">
-                        <input type="text" data-venue-input="${c.id}" value="${c.venue}" class="px-2.5 py-1 rounded-lg border border-slate-300 w-full max-w-xs text-xs ${c.venue === "Belum Diisi" ? "border-amber-400 bg-white" : ""}" />
+                        <input type="text" data-venue-input="${escapeHtml(c.id)}" value="${escapeHtml(c.venue)}" aria-label="Area venue ${escapeHtml(c.name)}" class="px-2.5 py-1 rounded-lg border border-stone-300 w-full max-w-xs text-xs ${c.venue === "Belum Diisi" ? "border-amber-400 bg-white" : ""}" />
                       </td>
                       <td class="py-2 px-4 text-right">
-                        <button type="button" data-save-venue="${c.id}" class="px-3 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-emerald-600 transition">Simpan</button>
+                        <button type="button" data-save-venue="${escapeHtml(c.id)}" class="px-3 py-1 rounded bg-[#111c2d] text-white font-semibold hover:bg-[#9e1b24] transition">Simpan</button>
                       </td>
                     </tr>
                   `).join("")}
@@ -2092,6 +2241,8 @@
           </div>
         </div>
       `;
+
+      document.getElementById("btn-open-gas-cfg").addEventListener("click", openGasConfigModal);
 
       main.querySelectorAll("[data-save-venue]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -2142,25 +2293,25 @@
       const grp = MONEV_GROUPS.find(g => g.officer === officerName) || { officer: officerName, phone: "0812-3001-0100", venue: "-", cabors: [] };
       const body = `
         <div class="space-y-4">
-          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center gap-4">
-            <div class="w-12 h-12 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-lg">${grp.officer.slice(0, 2).toUpperCase()}</div>
+          <div class="p-4 rounded-xl bg-[#fafaf8] border border-stone-200 flex items-center gap-4">
+            <div class="w-12 h-12 rounded-lg bg-[#9e1b24] text-white font-display font-bold flex items-center justify-center text-xl">${escapeHtml(grp.officer.slice(0, 2).toUpperCase())}</div>
             <div>
-              <h4 class="font-bold text-slate-900 text-base">${grp.officer}</h4>
-              <p class="text-xs text-slate-500">Petugas Tim Monev Bapel Porprov Sidoarjo 2027</p>
-              <p class="text-xs font-semibold text-emerald-700 mt-1">Telp/WA: ${grp.phone}</p>
+              <h4 class="font-bold text-[#111c2d] text-base">${escapeHtml(grp.officer)}</h4>
+              <p class="text-xs text-stone-500">Petugas Tim Monev Bapel Porprov Sidoarjo 2027</p>
+              <p class="text-xs font-semibold text-[#9e1b24] mt-1 font-mono-code">Telp/WA: ${escapeHtml(grp.phone)}</p>
             </div>
           </div>
           <div>
-            <p class="text-xs font-bold text-slate-700 mb-1.5">Cabor yang Dimonitor (${grp.venue || "Area belum diisi"}):</p>
+            <p class="text-xs font-bold text-stone-700 mb-1.5">Cabor yang Dimonitor (${escapeHtml(grp.venue || "Area belum diisi")}):</p>
             <div class="flex flex-wrap gap-1.5">
-              ${grp.cabors.map(c => `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-800 text-xs font-medium">${c}</span>`).join("")}
+              ${grp.cabors.map(c => `<span class="px-2.5 py-1 rounded bg-stone-100 border border-stone-200 text-stone-800 text-xs font-medium">${escapeHtml(c)}</span>`).join("")}
             </div>
           </div>
         </div>
       `;
       const footer = `
-        <button type="button" id="m-copy-wa" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500">Salin Nomor WhatsApp</button>
-        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>
+        <button type="button" id="m-copy-wa" class="px-4 py-2 rounded-lg bg-[#9e1b24] text-white text-xs font-bold hover:bg-[#7b131b]">Salin Nomor WhatsApp</button>
+        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold hover:bg-stone-300">Tutup</button>
       `;
       openModal("Kontak Petugas Monev (PIC)", body, footer);
       document.getElementById("m-close-btn").addEventListener("click", closeModal);
@@ -2265,25 +2416,29 @@
             </div>
 
             <div class="grid grid-cols-2 gap-4 pt-2 text-center">
-              <div class="p-3 border border-slate-200 rounded-lg">
-                <div class="text-slate-500">Pelatih Kepala / Pengurus Cabor</div>
-                ${r.sig1Data ? `<img src="${r.sig1Data}" alt="TTD Pelatih" class="h-14 mx-auto my-1" />` : `<div class="my-3 font-serif italic text-slate-700">[Tertandatangani Digital]</div>`}
-                <div class="font-bold text-slate-800">${cabor.pelatihKepala}</div>
+              <div class="p-3 border border-stone-200 rounded-lg">
+                <div class="text-stone-500">Pelatih Kepala / Pengurus Cabor</div>
+                ${r.sig1Data ? `<img src="${r.sig1Data}" alt="TTD Pelatih" class="h-14 mx-auto my-1" />` : `<div class="my-3 font-serif italic text-stone-700">[Tertandatangani Digital]</div>`}
+                <div class="font-bold text-stone-800">${escapeHtml(cabor.pelatihKepala)}</div>
               </div>
-              <div class="p-3 border border-slate-200 rounded-lg">
-                <div class="text-slate-500">Tim Monitoring & Evaluasi</div>
-                ${r.sig2Data ? `<img src="${r.sig2Data}" alt="TTD Monev" class="h-14 mx-auto my-1" />` : `<div class="my-3 font-serif italic text-slate-700">[Tertandatangani Digital]</div>`}
-                <div class="font-bold text-slate-800">${r.officer}</div>
+              <div class="p-3 border border-stone-200 rounded-lg">
+                <div class="text-stone-500">Tim Monitoring &amp; Evaluasi</div>
+                ${r.sig2Data ? `<img src="${r.sig2Data}" alt="TTD Monev" class="h-14 mx-auto my-1" />` : `<div class="my-3 font-serif italic text-stone-700">[Tertandatangani Digital]</div>`}
+                <div class="font-bold text-stone-800">${escapeHtml(r.officer)}</div>
               </div>
+            </div>
+            <div class="pt-3 border-t border-stone-200 flex items-center justify-between text-[10px] text-stone-500">
+              <span>Dokumen Resmi SIP-Porprov Sidoarjo 2027</span>
+              <span class="font-semibold text-[#111c2d]">Powered by Bidang Data KONI Sidoarjo</span>
             </div>
           </div>
         </div>
       `;
 
       const footer = `
-        <button type="button" id="m-download-btn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-500">Unduh Rapor (HP/Offline)</button>
-        <button type="button" id="m-print-btn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold hover:bg-slate-800">Cetak / Simpan PDF</button>
-        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>
+        <button type="button" id="m-download-btn" class="px-4 py-2 rounded-lg bg-[#9e1b24] text-white text-xs font-bold hover:bg-[#7b131b]">Unduh Rapor (HP/Offline)</button>
+        <button type="button" id="m-print-btn" class="px-4 py-2 rounded-lg bg-[#111c2d] text-white text-xs font-bold hover:bg-[#1e2f4b]">Cetak / Simpan PDF</button>
+        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold hover:bg-stone-300">Tutup</button>
       `;
       openModal(`Pratinjau Laporan Resmi — ${cabor.name}`, body, footer);
 
@@ -2316,8 +2471,8 @@
           data: {
             labels,
             datasets: [
-              { label: "Skor Gabungan (%)", data: totSeries, borderColor: "#10b981", backgroundColor: "rgba(16,185,129,0.12)", fill: true, tension: 0.3 },
-              { label: "Observasi (70%)", data: obsSeries, borderColor: "#3b82f6", borderDash: [4, 4], tension: 0.3 }
+              { label: "Skor Gabungan (%)", data: totSeries, borderColor: "#9e1b24", backgroundColor: "rgba(158,27,36,0.1)", fill: true, tension: 0.3 },
+              { label: "Observasi (70%)", data: obsSeries, borderColor: "#111c2d", borderDash: [4, 4], tension: 0.3 }
             ]
           },
           options: {
@@ -2438,51 +2593,51 @@
 
       const body = `
         <div class="space-y-4 text-xs">
-          <div class="flex gap-2 border-b border-slate-200 pb-2">
-            <button type="button" id="tab-kpi-done" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold">Sudah Di-Monev (${done.length})</button>
-            <button type="button" id="tab-kpi-pending" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold">Belum Di-Monev (${pending.length})</button>
+          <div class="flex gap-2 border-b border-stone-200 pb-2">
+            <button type="button" id="tab-kpi-done" class="px-3 py-1.5 rounded-lg bg-[#111c2d] text-white font-bold">Sudah Di-Monev (${done.length})</button>
+            <button type="button" id="tab-kpi-pending" class="px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 font-semibold">Belum Di-Monev (${pending.length})</button>
           </div>
-          <div id="kpi-done-list" class="max-h-96 overflow-y-auto divide-y divide-slate-100">
+          <div id="kpi-done-list" class="max-h-96 overflow-y-auto divide-y divide-stone-100">
             ${done.map(x => `
               <div class="py-2.5 flex items-center justify-between gap-2">
                 <div>
-                  <div class="font-bold text-slate-900">${x.cabor.name}</div>
-                  <div class="text-[11px] text-slate-500">Venue: ${x.cabor.venue} &bull; PIC: ${x.cabor.officer} &bull; ${x.sum.report.date}</div>
+                  <div class="font-bold text-[#111c2d]">${escapeHtml(x.cabor.name)}</div>
+                  <div class="text-[11px] text-stone-500">Venue: ${escapeHtml(x.cabor.venue)} &bull; PIC: ${escapeHtml(x.cabor.officer)} &bull; ${escapeHtml(x.sum.report.date)}</div>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${x.sum.band.badge}">${x.sum.scores.total}% (${x.sum.band.label})</span>
-                  <button type="button" data-open-rapor="${x.cabor.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-700">Rapor</button>
+                  <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${x.sum.band.badge}">${x.sum.scores.total}% (${x.sum.band.label})</span>
+                  <button type="button" data-open-rapor="${escapeHtml(x.cabor.id)}" class="px-2.5 py-1 rounded bg-[#111c2d] text-white font-semibold hover:bg-[#1e2f4b]">Rapor</button>
                 </div>
               </div>
             `).join("")}
           </div>
-          <div id="kpi-pending-list" class="hidden max-h-96 overflow-y-auto divide-y divide-slate-100">
+          <div id="kpi-pending-list" class="hidden max-h-96 overflow-y-auto divide-y divide-stone-100">
             ${pending.map(c => `
               <div class="py-2.5 flex items-center justify-between gap-2">
                 <div>
-                  <div class="font-bold text-slate-800">${c.name}</div>
-                  <div class="text-[11px] text-slate-500">Venue: ${c.venue} &bull; PIC Monev: <strong>${c.officer}</strong></div>
+                  <div class="font-bold text-[#111c2d]">${escapeHtml(c.name)}</div>
+                  <div class="text-[11px] text-stone-500">Venue: ${escapeHtml(c.venue)} &bull; PIC Monev: <strong>${escapeHtml(c.officer)}</strong></div>
                 </div>
-                <button type="button" data-open-pic="${c.officer}" class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold hover:bg-emerald-100">Hubungi PIC</button>
+                <button type="button" data-open-pic="${escapeHtml(c.officer)}" class="px-2.5 py-1 rounded bg-stone-100 text-[#111c2d] border border-stone-300 font-semibold hover:bg-stone-200">Hubungi PIC</button>
               </div>
             `).join("")}
           </div>
         </div>
       `;
-      openModal(`Detail Cabor Terpantau (${done.length} Sudah / ${pending.length} Belum)`, body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      openModal(`Detail Cabor Terpantau (${done.length} Sudah / ${pending.length} Belum)`, body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold hover:bg-stone-300">Tutup</button>`);
       document.getElementById("m-close-btn").addEventListener("click", closeModal);
       const tDone = document.getElementById("tab-kpi-done");
       const tPend = document.getElementById("tab-kpi-pending");
       const lDone = document.getElementById("kpi-done-list");
       const lPend = document.getElementById("kpi-pending-list");
       tDone.addEventListener("click", () => {
-        tDone.className = "px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold";
-        tPend.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold";
+        tDone.className = "px-3 py-1.5 rounded-lg bg-[#111c2d] text-white font-bold";
+        tPend.className = "px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 font-semibold";
         lDone.classList.remove("hidden"); lPend.classList.add("hidden");
       });
       tPend.addEventListener("click", () => {
-        tPend.className = "px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold";
-        tDone.className = "px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 font-semibold";
+        tPend.className = "px-3 py-1.5 rounded-lg bg-[#9e1b24] text-white font-bold";
+        tDone.className = "px-3 py-1.5 rounded-lg bg-stone-100 text-stone-700 font-semibold";
         lPend.classList.remove("hidden"); lDone.classList.add("hidden");
       });
       document.getElementById("modal-body").querySelectorAll("[data-open-rapor]").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.openRapor)));
@@ -2497,10 +2652,10 @@
 
       const body = `
         <div class="space-y-3 text-xs">
-          <p class="text-slate-600">Rincian Skor Gabungan Otomatis: <strong>30% Administrasi (Bag. II) + 70% Observasi Lapangan (Bag. III)</strong>.</p>
+          <p class="text-stone-600">Rincian Skor Gabungan Otomatis: <strong>30% Administrasi (Bag. II) + 70% Observasi Lapangan (Bag. III)</strong>.</p>
           <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left border-collapse">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <thead class="bg-stone-100 border-b border-stone-200 text-stone-600">
                 <tr>
                   <th class="py-2 px-3">Cabang Olahraga</th>
                   <th class="py-2 px-3">Admin (30%)</th>
@@ -2509,14 +2664,14 @@
                   <th class="py-2 px-3 text-right">Rapor</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-stone-100">
                 ${monitored.map(x => `
                   <tr>
-                    <td class="py-2 px-3 font-bold text-slate-900">${x.cabor.name} <span class="block text-[10px] font-normal text-slate-500">PIC: ${x.cabor.officer}</span></td>
-                    <td class="py-2 px-3">${x.sum.scores.adminPct}%</td>
-                    <td class="py-2 px-3">${x.sum.scores.obsPct}%</td>
-                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${x.sum.band.badge}">${x.sum.scores.total}% (${x.sum.band.label})</span></td>
-                    <td class="py-2 px-3 text-right"><button type="button" data-open-rapor="${x.cabor.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Lihat</button></td>
+                    <td class="py-2 px-3 font-bold text-[#111c2d]">${escapeHtml(x.cabor.name)} <span class="block text-[10px] font-normal text-stone-500">PIC: ${escapeHtml(x.cabor.officer)}</span></td>
+                    <td class="py-2 px-3 tabular-nums">${x.sum.scores.adminPct}%</td>
+                    <td class="py-2 px-3 tabular-nums">${x.sum.scores.obsPct}%</td>
+                    <td class="py-2 px-3"><span class="px-2 py-0.5 rounded text-[11px] font-bold border ${x.sum.band.badge}">${x.sum.scores.total}% (${x.sum.band.label})</span></td>
+                    <td class="py-2 px-3 text-right"><button type="button" data-open-rapor="${escapeHtml(x.cabor.id)}" class="px-2.5 py-1 rounded bg-[#111c2d] text-white font-semibold hover:bg-[#1e2f4b]">Lihat</button></td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -2524,7 +2679,7 @@
           </div>
         </div>
       `;
-      openModal("Rincian Skor Kesiapan Cabor", body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      openModal("Rincian Skor Kesiapan Cabor", body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold hover:bg-stone-300">Tutup</button>`);
       document.getElementById("m-close-btn").addEventListener("click", closeModal);
       document.getElementById("modal-body").querySelectorAll("[data-open-rapor]").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.openRapor)));
     }
@@ -2538,13 +2693,13 @@
       const totalPoin = list.reduce((acc, x) => acc + x.sum.pointsEst, 0);
       const body = `
         <div class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+          <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-between">
             <span>Estimasi Bobot Poin: <strong>Emas = 4 &bull; Perak = 2 &bull; Perunggu = 1</strong></span>
-            <span class="font-extrabold text-amber-900 text-sm">${totalPoin} / 1.000 Poin</span>
+            <span class="font-extrabold text-amber-900 text-sm tabular-nums">${totalPoin} / 1.000 Poin</span>
           </div>
           <div class="overflow-x-auto max-h-96">
             <table class="w-full text-left border-collapse">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-600">
+              <thead class="bg-stone-100 border-b border-stone-200 text-stone-600">
                 <tr>
                   <th class="py-2 px-3">Cabang Olahraga</th>
                   <th class="py-2 px-3">Emas</th>
@@ -2553,14 +2708,14 @@
                   <th class="py-2 px-3 text-right">Proyeksi Poin</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
+              <tbody class="divide-y divide-stone-100">
                 ${list.map(x => `
                   <tr>
-                    <td class="py-2 px-3 font-bold text-slate-900">${x.cabor.name}</td>
-                    <td class="py-2 px-3 font-semibold text-amber-600">${x.sum.report.targetEmas}</td>
-                    <td class="py-2 px-3 font-semibold text-slate-600">${x.sum.report.targetPerak}</td>
-                    <td class="py-2 px-3 font-semibold text-orange-700">${x.sum.report.targetPerunggu}</td>
-                    <td class="py-2 px-3 text-right font-extrabold text-slate-900">${x.sum.pointsEst} Poin</td>
+                    <td class="py-2 px-3 font-bold text-[#111c2d]">${escapeHtml(x.cabor.name)}</td>
+                    <td class="py-2 px-3 font-semibold text-amber-700 tabular-nums">${x.sum.report.targetEmas}</td>
+                    <td class="py-2 px-3 font-semibold text-stone-600 tabular-nums">${x.sum.report.targetPerak}</td>
+                    <td class="py-2 px-3 font-semibold text-orange-700 tabular-nums">${x.sum.report.targetPerunggu}</td>
+                    <td class="py-2 px-3 text-right font-extrabold text-[#111c2d] tabular-nums">${x.sum.pointsEst} Poin</td>
                   </tr>
                 `).join("")}
               </tbody>
@@ -2568,7 +2723,7 @@
           </div>
         </div>
       `;
-      openModal("Rincian Proyeksi Perolehan Poin per Cabor", body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      openModal("Rincian Proyeksi Perolehan Poin per Cabor", body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold hover:bg-stone-300">Tutup</button>`);
       document.getElementById("m-close-btn").addEventListener("click", closeModal);
     }
 
@@ -2577,24 +2732,24 @@
       const body = `
         <div class="space-y-3 text-xs">
           ${openList.length ? openList.map(t => `
-            <div class="p-3 rounded-xl border ${t.urgensi === "Merah" ? "border-rose-200 bg-rose-50/50" : "border-amber-200 bg-amber-50/40"}">
+            <div class="p-3 rounded-lg border border-stone-200 border-l-4 ${t.urgensi === "Merah" ? "border-l-[#9e1b24] bg-rose-50/40" : "border-l-amber-500 bg-amber-50/40"}">
               <div class="flex items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${t.urgensi === "Merah" ? "bg-rose-600 text-white" : t.urgensi === "Kuning" ? "bg-amber-500 text-slate-950" : "bg-emerald-100 text-emerald-800"}">${t.urgensi}</span>
-                  <span class="font-bold text-slate-900">${t.caborName}</span>
-                  <span class="text-slate-500">&bull; ${t.officer}</span>
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase ${t.urgensi === "Merah" ? "bg-[#9e1b24] text-white" : t.urgensi === "Kuning" ? "bg-amber-400 text-stone-950" : "bg-emerald-100 text-emerald-800"}">${escapeHtml(t.urgensi)}</span>
+                  <span class="font-bold text-[#111c2d]">${escapeHtml(t.caborName)}</span>
+                  <span class="text-stone-500">&bull; ${escapeHtml(t.officer)}</span>
                 </div>
-                <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-semibold">${t.status}</span>
+                <span class="px-2 py-0.5 rounded bg-white border border-stone-200 font-semibold">${escapeHtml(t.status)}</span>
               </div>
-              <p class="font-semibold text-slate-800 mt-1">${t.judul}</p>
-              <p class="text-slate-600 mt-0.5">${t.deskripsi}</p>
+              <p class="font-semibold text-[#111c2d] mt-1">${escapeHtml(t.judul)}</p>
+              <p class="text-stone-600 mt-0.5">${escapeHtml(t.deskripsi)}</p>
             </div>
-          `).join("") : `<p class="text-slate-500 italic">Semua tiket kendala sudah selesai ditangani.</p>`}
+          `).join("") : `<p class="text-stone-500 italic">Semua tiket kendala sudah selesai ditangani.</p>`}
         </div>
       `;
       const footer = `
-        <button type="button" id="m-go-tickets" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold hover:bg-rose-500">Buka Halaman Tiket & SLA</button>
-        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>
+        <button type="button" id="m-go-tickets" class="px-4 py-2 rounded-lg bg-[#9e1b24] text-white text-xs font-bold hover:bg-[#7b131b]">Buka Halaman Tiket &amp; SLA</button>
+        <button type="button" id="m-close-btn" class="px-4 py-2 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold hover:bg-stone-300">Tutup</button>
       `;
       openModal(`Daftar Kendala Aktif (${openList.length} Tiket)`, body, footer);
       document.getElementById("m-close-btn").addEventListener("click", closeModal);
@@ -2610,25 +2765,25 @@
       const grpCabors = appState.cabors.filter(c => c.officer === officerName);
       const body = `
         <div class="space-y-3 text-xs">
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+          <div class="p-3 rounded-lg bg-[#fafaf8] border border-stone-200 flex items-center justify-between gap-2">
             <div>
-              <div class="font-bold text-slate-900 text-sm">${officerName}</div>
-              <div class="text-slate-500">Area Venue: ${grp ? (grp.venue || "Belum diisi") : "-"} &bull; Telp: ${grp ? grp.phone : "-"}</div>
+              <div class="font-bold text-[#111c2d] text-sm">${escapeHtml(officerName)}</div>
+              <div class="text-stone-500">Area Venue: ${escapeHtml(grp ? (grp.venue || "Belum diisi") : "-")} &bull; Telp: ${escapeHtml(grp ? grp.phone : "-")}</div>
             </div>
-            <button type="button" id="m-call-pic" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">Kontak PIC</button>
+            <button type="button" id="m-call-pic" class="px-3 py-1.5 rounded-lg bg-[#9e1b24] text-white font-semibold hover:bg-[#7b131b]">Kontak PIC</button>
           </div>
-          <div class="divide-y divide-slate-100">
+          <div class="divide-y divide-stone-100">
             ${grpCabors.map(c => {
               const sum = getCaborSummary(c);
               return `
                 <div class="py-2.5 flex items-center justify-between">
                   <div>
-                    <div class="font-bold text-slate-900">${c.name}</div>
-                    <div class="text-[11px] text-slate-500">${c.putra + c.putri} Atlet &bull; ${sum.report ? "Monev: " + sum.report.date : "Belum ada laporan"}</div>
+                    <div class="font-bold text-[#111c2d]">${escapeHtml(c.name)}</div>
+                    <div class="text-[11px] text-stone-500">${c.putra + c.putri} Atlet &bull; ${sum.report ? "Monev: " + escapeHtml(sum.report.date) : "Belum ada laporan"}</div>
                   </div>
                   <div class="flex items-center gap-2">
-                    <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "%" : "Belum Monev"}</span>
-                    ${sum.report ? `<button type="button" data-open-rapor="${c.id}" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-semibold">Rapor</button>` : ""}
+                    <span class="px-2 py-0.5 rounded text-[11px] font-bold border ${sum.band.badge}">${sum.scores ? sum.scores.total + "%" : "Belum Monev"}</span>
+                    ${sum.report ? `<button type="button" data-open-rapor="${escapeHtml(c.id)}" class="px-2.5 py-1 rounded bg-[#111c2d] text-white font-semibold hover:bg-[#1e2f4b]">Rapor</button>` : ""}
                   </div>
                 </div>
               `;
@@ -2636,7 +2791,7 @@
           </div>
         </div>
       `;
-      openModal(`Detail Cabor Binaan — ${officerName}`, body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-xs font-semibold">Tutup</button>`);
+      openModal(`Detail Cabor Binaan — ${officerName}`, body, `<button type="button" id="m-close-btn" class="px-4 py-2 rounded-lg bg-stone-200 text-stone-800 text-xs font-semibold hover:bg-stone-300">Tutup</button>`);
       document.getElementById("m-close-btn").addEventListener("click", closeModal);
       document.getElementById("m-call-pic").addEventListener("click", () => openContactModal(officerName));
       document.getElementById("modal-body").querySelectorAll("[data-open-rapor]").forEach(b => b.addEventListener("click", () => openCaborReportModal(b.dataset.openRapor)));
@@ -2649,11 +2804,13 @@
       const loginEl = document.getElementById("login-screen");
       const headerEl = document.getElementById("app-header");
       const mainEl = document.getElementById("app-content");
+      const footerEl = document.getElementById("app-footer");
 
       if (!appState.isAuthenticated) {
         loginEl.classList.remove("hidden");
         headerEl.classList.add("hidden");
         mainEl.classList.add("hidden");
+        if (footerEl) footerEl.classList.add("hidden");
         if (window.lucide) lucide.createIcons();
         return;
       }
@@ -2661,6 +2818,7 @@
       loginEl.classList.add("hidden");
       headerEl.classList.remove("hidden");
       mainEl.classList.remove("hidden");
+      if (footerEl) footerEl.classList.remove("hidden");
 
       renderHeaderControls();
       if (appState.activeTab === "dashboard") renderDashboard();
@@ -2674,61 +2832,110 @@
     }
 
     window.addEventListener("DOMContentLoaded", () => {
-      // Populate login dropdowns for Tim Monev & Cabor
+      // Populate login dropdowns for Tim Monev & Cabor with searchable filters
       const loginRole = document.getElementById("login-role");
       const loginOfficer = document.getElementById("login-officer");
+      const loginOfficerSearch = document.getElementById("login-officer-search");
       const loginCabor = document.getElementById("login-cabor");
+      const loginCaborSearch = document.getElementById("login-cabor-search");
       const officerWrap = document.getElementById("login-officer-wrap");
       const caborWrap = document.getElementById("login-cabor-wrap");
+      const pinInput = document.getElementById("login-pin");
+      const togglePinBtn = document.getElementById("toggle-pin-vis");
+      const loginErrEl = document.getElementById("login-error");
 
-      loginOfficer.innerHTML = MONEV_GROUPS.map(g =>
-        `<option value="${g.officer}">${g.no}. ${g.officer} (${g.cabors.length} cabor)</option>`
-      ).join("");
-      loginCabor.innerHTML = appState.cabors.map(c =>
-        `<option value="${c.id}">${c.name} (${c.venue})</option>`
-      ).join("");
+      function populateOfficerOptions(query = "") {
+        const q = query.trim().toLowerCase();
+        const currentVal = loginOfficer.value;
+        const list = MONEV_GROUPS.filter(g =>
+          !q || g.officer.toLowerCase().includes(q) || (g.venue || "").toLowerCase().includes(q)
+        );
+        loginOfficer.innerHTML = list.length
+          ? list.map(g => `<option value="${escapeHtml(g.officer)}">${g.no}. ${escapeHtml(g.officer)} (${g.cabors.length} cabor)</option>`).join("")
+          : `<option value="">Petugas tidak ditemukan</option>`;
+        if (list.some(g => g.officer === currentVal)) loginOfficer.value = currentVal;
+      }
 
-      const demoPinBox = document.getElementById("demo-pin-guide");
-      if (demoPinBox && GAS_WEBAPP_URL.trim() !== "") {
-        demoPinBox.classList.add("hidden");
+      function populateCaborOptions(query = "") {
+        const q = query.trim().toLowerCase();
+        const currentVal = loginCabor.value;
+        const list = appState.cabors.filter(c =>
+          !q || c.name.toLowerCase().includes(q) || (c.venue || "").toLowerCase().includes(q)
+        );
+        loginCabor.innerHTML = list.length
+          ? list.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)} (${escapeHtml(c.venue)})</option>`).join("")
+          : `<option value="">Cabang olahraga tidak ditemukan</option>`;
+        if (list.some(c => c.id === currentVal)) loginCabor.value = currentVal;
+      }
+
+      populateOfficerOptions();
+      populateCaborOptions();
+
+      if (loginOfficerSearch) {
+        loginOfficerSearch.addEventListener("input", e => populateOfficerOptions(e.target.value));
+      }
+      if (loginCaborSearch) {
+        loginCaborSearch.addEventListener("input", e => populateCaborOptions(e.target.value));
+      }
+
+      if (togglePinBtn && pinInput) {
+        togglePinBtn.addEventListener("click", () => {
+          const isPwd = pinInput.type === "password";
+          pinInput.type = isPwd ? "text" : "password";
+          togglePinBtn.innerHTML = `<i data-lucide="${isPwd ? "eye-off" : "eye"}" class="w-4 h-4"></i>`;
+          if (window.lucide) lucide.createIcons();
+        });
       }
 
       function syncLoginRoleFields() {
         officerWrap.classList.toggle("hidden", loginRole.value !== "tim_monev");
         caborWrap.classList.toggle("hidden", loginRole.value !== "cabor");
-        document.getElementById("login-error").classList.add("hidden");
+        loginErrEl.classList.add("hidden");
       }
       loginRole.addEventListener("change", syncLoginRoleFields);
-
-      document.querySelectorAll(".quick-login-chip").forEach(chip => {
-        chip.addEventListener("click", () => {
-          loginRole.value = chip.dataset.quickRole;
-          document.getElementById("login-pin").value = chip.dataset.quickPin;
-          syncLoginRoleFields();
-        });
-      });
 
       document.getElementById("login-form").addEventListener("submit", async e => {
         e.preventDefault();
         const r = loginRole.value;
-        const pin = document.getElementById("login-pin").value.trim();
-        let authorized = false;
+        const pin = pinInput.value.trim();
+        loginErrEl.classList.add("hidden");
 
+        if (r === "tim_monev" && !loginOfficer.value) {
+          loginErrEl.textContent = "Pilih nama petugas Monev terlebih dahulu.";
+          loginErrEl.classList.remove("hidden");
+          return;
+        }
+        if (r === "cabor" && !loginCabor.value) {
+          loginErrEl.textContent = "Pilih cabang olahraga terlebih dahulu.";
+          loginErrEl.classList.remove("hidden");
+          return;
+        }
+
+        const submitBtn = document.getElementById("btn-login-submit");
+        if (submitBtn) submitBtn.disabled = true;
+
+        let authorized = false;
+        let serverError = "";
         if (appState.gasUrl && !appState.isOffline) {
           const scope = r === "tim_monev" ? loginOfficer.value : "ALL";
           const res = await postToGas("login", { role: r, pin, scope });
           if (res && res.status === "ok") {
             authorized = true;
+          } else if (res === null) {
+            serverError = "Gagal terhubung ke server autentikasi. Periksa koneksi internet Anda.";
           }
         } else {
-          const validPins = ROLE_PINS[r] || [];
-          authorized = validPins.includes(pin);
+          serverError = "Autentikasi membutuhkan koneksi online ke server Bapel KONI Sidoarjo.";
         }
 
+        if (submitBtn) submitBtn.disabled = false;
+
         if (!authorized) {
-          document.getElementById("login-error").classList.remove("hidden");
+          loginErrEl.textContent = serverError || "PIN tidak sesuai untuk peran atau penugasan yang dipilih.";
+          loginErrEl.classList.remove("hidden");
           return;
         }
+
         appState.role = r;
         if (r === "tim_monev") {
           appState.selectedOfficer = loginOfficer.value;
@@ -2739,7 +2946,8 @@
         }
         appState.activeTab = ROLE_CONFIG[r].tabs[0];
         appState.isAuthenticated = true;
-        document.getElementById("login-pin").value = "";
+        pinInput.value = "";
+        pinInput.type = "password";
         showToast(`Selamat datang, ${ROLE_CONFIG[r].label}!`, "success");
         renderAll();
       });
@@ -2772,12 +2980,18 @@
       });
 
       if (appState.gasUrl && !appState.isOffline) {
-        fetchFromGasGet().then(() => renderAll()).catch(() => {});
+        fetchFromGasGet().then(() => {
+          populateCaborOptions(loginCaborSearch ? loginCaborSearch.value : "");
+          renderAll();
+        }).catch(() => {});
       }
 
       document.getElementById("modal-close").addEventListener("click", closeModal);
       document.getElementById("modal-overlay").addEventListener("click", e => {
         if (e.target.id === "modal-overlay") closeModal();
+      });
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") closeModal();
       });
 
       renderAll();
