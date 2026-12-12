@@ -260,7 +260,7 @@
     // 1. MASTER DATA: 20 PETUGAS MONEV & 77 CABOR (Sesuai MONEV PORPROV 2027.pdf)
     // =========================================================================
     const MONEV_GROUPS = [
-      { no: 1, venue: "Gelanggang Remaja", officer: "Ambari Taufuq", phone: "0812-3001-0101", cabors: ["IBCA-MMA", "Kurash", "Sambo"] },
+      { no: 1, venue: "Gelanggang Remaja", officer: "Ambari Taufiq", phone: "0812-3001-0101", cabors: ["IBCA-MMA", "Kurash", "Sambo"] },
       { no: 2, venue: "THR", officer: "Drs. Abd. Qodim", phone: "0812-3001-0102", cabors: ["Barongsai", "Bridge", "Orado", "Dance Sport"] },
       { no: 3, venue: "UINSA Gelora Pancasila", officer: "Beni Hadi Kuswoyo", phone: "0812-3001-0103", cabors: ["Kempo", "Muaythai", "Pencak Silat", "Pickleball"] },
       { no: 4, venue: "Dharmawangsa", officer: "M. Rusli", phone: "0812-3001-0104", cabors: ["Softball", "Hockey", "Skateboard", "Tarung Derajat"] },
@@ -2287,6 +2287,29 @@
       const ov = document.getElementById("modal-overlay");
       ov.classList.add("hidden");
       ov.classList.remove("flex");
+    }
+
+    function getLiveOfficerGroups() {
+      const map = new Map();
+      appState.cabors.forEach(c => {
+        const key = (c.officer || "").trim() || `Kelompok ${c.groupNo || "-"}`;
+        if (!map.has(key)) {
+          map.set(key, {
+            no: c.groupNo || 0,
+            officer: key,
+            venue: (c.venue && c.venue !== "Belum Diisi") ? c.venue : "",
+            phone: (c.officerPhone && c.officerPhone !== "-") ? String(c.officerPhone) : "-",
+            cabors: []
+          });
+        }
+        const grp = map.get(key);
+        if (!grp.venue && c.venue && c.venue !== "Belum Diisi") grp.venue = c.venue;
+        if ((grp.phone === "-" || !grp.phone) && c.officerPhone && c.officerPhone !== "-") {
+          grp.phone = String(c.officerPhone);
+        }
+        grp.cabors.push(c.name);
+      });
+      return Array.from(map.values()).sort((a, b) => (a.no || 999) - (b.no || 999));
     }
 
     function openContactModal(officerName) {
