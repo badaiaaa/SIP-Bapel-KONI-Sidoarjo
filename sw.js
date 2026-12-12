@@ -1,4 +1,4 @@
-const CACHE_NAME = "sip-porprov-v4";
+const CACHE_NAME = "sip-porprov-v5";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./assets/logo-koni-sidoarjo.jpg"];
 
 self.addEventListener("install", e => {
